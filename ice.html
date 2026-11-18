@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0b1224">
 <title>STEP ICE-ICE WATER</title>
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<script>const BUILD='202611161545';</script>
+<script>const BUILD='202611191200';</script>
 <link rel="icon" href="assets/step-logo-mark-white.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -271,9 +271,9 @@ select.pin{appearance:none;-webkit-appearance:none}
   <header class="mast">
     <div>
       <h1 class="logo">STEP <span>ICE-ICE WATER</span></h1>
-      <p>The tayas freeze the runners with a touch. Runners free each other and try to defuse the bomb before the time runs out.</p>
+      <p>The tayas freeze the runners with a touch. Runners free each other, defuse the bomb, or stay free until the time runs out.</p>
     </div>
-    <div class="mastr"><div class="insert">3 MINUTES · DEFUSE THE BOMB OR FREEZE EVERYONE</div><button id="gamesBtn" class="btn" title="Back to the game list">Games</button><button id="fsBtn" class="btn" title="Show the game fullscreen">Fullscreen</button></div>
+    <div class="mastr"><div class="insert">3 MINUTES · SURVIVE OR DEFUSE THE BOMB</div><button id="gamesBtn" class="btn" title="Back to the game list">Games</button><button id="fsBtn" class="btn" title="Show the game fullscreen">Fullscreen</button></div>
   </header>
   <div id="toast" class="toast" hidden></div>
 
@@ -306,7 +306,7 @@ select.pin{appearance:none;-webkit-appearance:none}
           <li><span class="n">3</span><div><b>Free each other.</b><p>A runner who touches a frozen runner sets them free. The ice takes 2 seconds to set first, and a freed runner cannot be frozen again for 2 seconds.</p></div></li>
           <li><span class="n">4</span><div><b>Defuse the bomb.</b><p>The bomb sits in the middle of the basketball court. A runner who stays touching it for 5 seconds in a row defuses it. Standing near it is not enough. Moving away or being frozen starts the count over.</p></div></li>
           <li><span class="n">5</span><div><b>The red flag.</b><p>A red flag stands at a random spot far from the bomb. A runner who touches it for 2 seconds knocks it down, and while it is down the tayas cannot freeze anyone. A taya who touches it for 2 seconds raises it again. Only the tayas are shown where it is.</p></div></li>
-          <li><span class="n">6</span><div><b>Who wins.</b><p>The runners win the moment the bomb is defused. The tayas win when every runner is frozen, or when the 3 minutes run out with the bomb still armed.</p></div></li>
+          <li><span class="n">6</span><div><b>Who wins.</b><p>The runners win the moment the bomb is defused, or when the 3 minutes run out and not every runner is frozen. The tayas win only by freezing every runner, so they must keep chasing.</p></div></li>
           <li><span class="n">7</span><div><b>Same moves as Mata-mataya.</b><p>Tayas can DASH and see a wider part of the map. Runners can JUMP, and a runner in the air cannot be frozen, but once they land they can be. Runners hide in the bushes and still trip when they bump into each other, and so do the tayas.</p></div></li>
         </ul>
         <div>
@@ -357,7 +357,7 @@ select.pin{appearance:none;-webkit-appearance:none}
     <select id="pteam" class="pin" aria-label="Your team or group"><option value="">Choose your team or group</option></select>
     <button id="pjoinBtn" class="go">Join game</button>
     <div class="perr" id="perr"></div>
-    <div class="howp"><b>HOW TO PLAY</b><div>Push the joystick to run: you only move while you hold it. The <span style="color:var(--red)">red</span> tayas chase everyone, and their touch freezes you until another runner touches you. Runners win by staying on the bomb at the basketball court for 5 seconds. Touching the red flag for 2 seconds stops the tayas from freezing. Tayas win by freezing everyone, or by keeping the bomb armed for 3 minutes.</div></div>
+    <div class="howp"><b>HOW TO PLAY</b><div>Push the joystick to run: you only move while you hold it. The <span style="color:var(--red)">red</span> tayas chase everyone, and their touch freezes you until another runner touches you. Runners win by staying on the bomb at the basketball court for 5 seconds. Touching the red flag for 2 seconds stops the tayas from freezing. Runners also win by staying free until the 3 minutes end. Tayas win only by freezing every runner.</div></div>
     <div class="tagl" style="font-size:18px">Turn your sound on and keep this screen open.</div>
   </section>
   <section id="pgame" hidden>
@@ -376,9 +376,9 @@ select.pin{appearance:none;-webkit-appearance:none}
   </section>
 </div>
 
-<script src="qrcode.js?v=202611161545"></script>
-<script src="vendor/supabase.js?v=202611161545"></script>
-<script src="config.js?v=202611161545"></script>
+<script src="qrcode.js?v=202611191200"></script>
+<script src="vendor/supabase.js?v=202611191200"></script>
+<script src="config.js?v=202611191200"></script>
 <script>
 'use strict';
 /* =====================================================================================
@@ -545,7 +545,7 @@ const TAYA_G=5;
 /* ---------- Ice-ice water: two tayas, freezing, and the bomb ----------
    Two players are the TAYAS for the whole round. A runner touched by a taya is FROZEN: they cannot move until another runner touches them.
    One spot on the map holds a bomb. A runner who stays on it for DEFUSE_T seconds in a row, without being touched, defuses it and the runners win.
-   The tayas win by freezing every runner, or by keeping the bomb armed until the time runs out. */
+   The tayas win only by freezing every runner; the runners win by defusing the bomb or surviving until time runs out. */
 const nTayas=n=>n>=8?3:n>=5?2:1;   // tayas in a round: 3 from 8 players, 2 from 5, otherwise 1
 /* what each taya is for: the first guards the bomb, the second guards the flag (when there are three tayas), the last one just chases the runners */
 const tayaRole=(list,i)=>{const k=list.indexOf(i);return list.length<2?'chase':k===0?'bomb':(k===1&&list.length>2)?'flag':'chase'};
@@ -1414,7 +1414,7 @@ function step(dt){
   if(G.stage==='cd'){const was=Math.ceil(G.t);G.t-=dt;if(Math.ceil(G.t)!==was&&G.t>0){SND.beep(660,.12);showOverlay()}
     if(G.t<=0){G.stage='play';SND.beep(1046,.3);showOverlay();bcast(true)}return}
   G.tl-=dt;
-  if(G.tl<=0){G.tl=0;endRound('t','time');return}   // the bomb was never defused: the tayas win
+  if(G.tl<=0){G.tl=0;endRound('r','time');return}   // time is up and not everyone is frozen: the runners win
   G.bfs=new Map();
   const E=G.ents;
   for(const e of E){
@@ -1593,7 +1593,7 @@ function botThink(e){
     const guard=role!=='chase',anc=role==='flag'?F:SITE;
     G.ents.forEach(o=>{if(o===e||o.ty||o.fz||o.imm>0||!canSee(e.x,e.y,o.x,o.y))return;
       const v=Math.round(o.y)*MW+wrapc(Math.round(o.x)),dd=me.dist[v];if(dd<0)return;
-      if(guard&&!(role==='bomb'&&o.df>0)&&wdist(o,anc)>(role==='flag'?14:18))return;
+      if(guard&&!(role==='bomb'&&o.df>0)&&wdist(o,anc)>(role==='flag'?24:28))return;
       const w=dd-(o.df>0?60:0);if(w<td){td=w;tgt={o,v,dd}}});
     if(tgt){const f=me.first[tgt.v];if(f&&sc[f]!=null)sc[f]+=12+(tgt.dd<8?6:0)}
     else{const av=role==='flag'?FV:SITE_V,f=me.first[av];if(f&&sc[f]!=null&&me.dist[av]>(role==='flag'?1:3))sc[f]+=8}   // nobody to chase: the guards walk back to what they guard, the chaser patrols the middle
@@ -1704,7 +1704,7 @@ function showOverlay(){
 function showResults(){
   const {ord,win,why,hero}=lastRes;showSection('results');
   const h=$('#rhead');
-  h.innerHTML=win==='r'?`RUNNERS WIN!<small>${esc(hero)} defused the bomb</small>`:win==='t'?`TAYAS WIN!<small>${why==='frozen'?'Every runner is frozen':'Time is up and the bomb was never defused'}</small>`:'ROUND STOPPED';
+  h.innerHTML=win==='r'?`RUNNERS WIN!<small>${why==='time'?'Time is up and the tayas could not freeze everyone':esc(hero)+' defused the bomb'}</small>`:win==='t'?`TAYAS WIN!<small>Every runner is frozen</small>`:'ROUND STOPPED';
   h.style.color=win==='r'?'var(--green)':win==='t'?'var(--red)':'var(--yellow)';
   const pod=$('#podium');pod.innerHTML='';
   [1,0,2].forEach(i=>{const e=ord[i];if(!e)return pod.appendChild(document.createElement('div'));
@@ -2214,12 +2214,12 @@ function showRole(){
     role.innerHTML=`<div class="rc"><div class="you">YOU ARE A</div><canvas id="rcMe" width="120" height="120" style="width:90px;height:90px"></canvas><div class="gname" style="color:var(--red)">TAYA</div>${pTayas.length>1?`<div class="you" style="color:var(--yellow)">YOUR JOB: ${ROLE_TXT[tayaRole(pTayas,pIdx)]}</div>`:''}
     <div class="rrow" style="grid-template-columns:1fr"><div><b style="color:var(--cyan)">${{bomb:'FREEZE THE RUNNERS',flag:'STAY NEAR THE FLAG',chase:'CHASE THE RUNNERS'}[tayaRole(pTayas,pIdx)]}</b><span>a touch freezes a runner${mate?'. Partners: '+esc(mate):''}</span></div></div>
     <div class="rrow" style="grid-template-columns:1fr"><div><b style="color:var(--red)">PROTECT THE RED FLAG</b><span>runners can knock it down: then you cannot freeze. Touch it 2 s to raise it. Only you see it.</span></div></div>
-    <div class="rrow" style="grid-template-columns:1fr"><div><b style="color:var(--yellow)">GUARD THE BOMB</b><span>freeze everyone, or keep it armed till time is up</span></div></div>
+    <div class="rrow" style="grid-template-columns:1fr"><div><b style="color:var(--yellow)">GUARD THE BOMB</b><span>freeze every runner before the 3 minutes run out: chase them, do not camp</span></div></div>
     <div class="rrow" style="grid-template-columns:1fr"><div><b style="color:var(--green)">YOU CAN DASH</b><span>drag DASH to lunge. Wider view.</span></div></div></div>`;
     drawPortrait($('#rcMe').getContext('2d'),60,60,104,TAYA_G);
   }else{
     role.innerHTML=`<div class="rc"><div class="you">YOU ARE A</div><canvas id="rcMe" width="120" height="120" style="width:90px;height:90px"></canvas><div class="gname" style="color:var(--green)">RUNNER</div>
-    <div class="rrow" style="grid-template-columns:1fr"><div><b style="color:var(--yellow)">DEFUSE THE BOMB</b><span>stay touching the bomb at the basketball court for ${DEFUSE_T} s: the runners win</span></div></div>
+    <div class="rrow" style="grid-template-columns:1fr"><div><b style="color:var(--yellow)">DEFUSE THE BOMB</b><span>stay touching the bomb at the basketball court for ${DEFUSE_T} s, or stay free until the 3 minutes end: the runners win</span></div></div>
     <div class="rrow" style="grid-template-columns:1fr"><div><b style="color:var(--red)">${esc(names.join(' & ')||'THE TAYAS')} ${names.length>1?'ARE THE TAYAS':'IS THE TAYA'}</b><span>a touch freezes you</span></div></div>
     <div class="rrow" style="grid-template-columns:1fr"><div><b style="color:var(--red)">KNOCK DOWN THE RED FLAG</b><span>2 s on it and the tayas cannot freeze. It stands far from the bomb.</span></div></div>
     <div class="rrow" style="grid-template-columns:1fr"><div><b style="color:var(--cyan)">FREE FROZEN RUNNERS</b><span>touch them to get them moving</span></div></div></div>`;
@@ -2228,8 +2228,8 @@ function showRole(){
 }
 function showOver(){
   const st=plast,wn=st.wn||['','',-1];let head='ROUND OVER',txt='';
-  if(wn[0]==='r'){head='RUNNERS WIN!';const h=st.ro&&st.ro[wn[2]]?st.ro[wn[2]][1]:'A runner';txt=`<b style="font-weight:400;color:var(--green)">${esc(h)}</b> defused the bomb.`}
-  else if(wn[0]==='t'){head='TAYAS WIN!';txt=wn[1]==='frozen'?'Every runner is frozen.':'Time is up and the bomb was never defused.'}
+  if(wn[0]==='r'){head='RUNNERS WIN!';if(wn[1]==='time')txt='Time is up and the tayas could not freeze everyone.';else{const h=st.ro&&st.ro[wn[2]]?st.ro[wn[2]][1]:'A runner';txt=`<b style="font-weight:400;color:var(--green)">${esc(h)}</b> defused the bomb.`}}
+  else if(wn[0]==='t'){head='TAYAS WIN!';txt='Every runner is frozen.'}
   if(st.pc&&pIdx>=0){txt+=`<br><br>You finished <b style="color:var(--yellow)">${ordinal(st.pc[pIdx])}</b> with ${myScore} points: `+(myTaya?`${myCnt} runner${myCnt===1?'':'s'} frozen.`:`${myCnt} runner${myCnt===1?'':'s'} freed, ${fmtS(myFree)} free.`)}
   if(st.pod)txt+='<br><br>'+st.pod.map((p,i)=>`${i+1}. <b style="font-weight:400;color:${GROUPS[p[3]].c}">${esc(p[0])}</b> · ${p[2]} pts`).join('<br>');
   pOver(head,txt+'<br><br>Watch the big screen for the next round.');
