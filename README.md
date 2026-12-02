@@ -59,3 +59,8 @@ A Pinoy Big Brother style house game for the Christmas party (`pbb.html`, art in
 - The host reveals nominees and evictees one by one, can show all comments, and can reopen voting before revealing.
 - After session 7 the other 19 players vote for one of the Big 4. The most votes wins the Big Winner; a tie is settled randomly.
 - Practice mode (host buttons before the game) lets the computer vote for players who have not joined. The game is saved in the host's browser, so a refresh keeps it. EXPORT saves the comments and results as a file.
+
+
+## WRONG ATTIRE (best attire vote)
+
+A voting game for the party. Page: `wrong.html` (host `?mode=host`, phones `?room=CODE`). Everyone (the 23 PBB faces plus Sir GQ and Gelo, who use the empty frame until they have photos) votes once for the best wrong attire; you cannot vote for yourself. The host presses **START VOTING**, then **SHOW RESULT**, then reveals 3rd place, 2nd place and the winner. Exact vote counts are only in the **DATA** button. Ties are broken at random. Add a photo for Sir GQ or Gelo by saving `assets/pbb/faces/Sir GQ.jpg` or `Gelo.jpg` and removing the name from `NOPIC` in `wrong.html`.
