@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#5a2bd0">
 <title>PBB aiPO Edition</title>
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<script>const BUILD='202612021115';</script>
+<script>const BUILD='202612021130';</script>
 <link rel="icon" href="assets/pbb/star1.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -145,9 +145,9 @@ body.phone{overflow:auto}
 <div id="host" hidden></div>
 <div id="phone" hidden></div>
 <canvas id="confetti" hidden></canvas>
-<script src="qrcode.js?v=202612021115"></script>
-<script src="vendor/supabase.js?v=202612021115"></script>
-<script src="config.js?v=202612021115"></script>
+<script src="qrcode.js?v=202612021130"></script>
+<script src="vendor/supabase.js?v=202612021130"></script>
+<script src="config.js?v=202612021130"></script>
 <script>
 'use strict';
 /* =====================================================================================
@@ -260,7 +260,7 @@ function bcast(force){
   hostNet.game.send({type:'broadcast',event:'st',payload:st}).catch(()=>{});
 }
 /* ---- tallies: top scorers first, ties and missing votes are filled in randomly ---- */
-function tally(key){const t={};for(const v of Object.values(S.votes[key])){if(!v.lk)continue;if(v.two)t[v.two]=(t[v.two]||0)+2;if(v.one)t[v.one]=(t[v.one]||0)+1}return t}
+function tally(key){const t={};for(const v of Object.values(S.votes[key])){if(!v.lk)continue;if(v.two)t[v.two]=(t[v.two]||0)+2;if(v.one)t[v.one]=(t[v.one]||0)+(key==='evi'?-1:1)}return t}
 function pick(t,cands,n){return cands.map(c=>({c,p:t[c]||0,r:Math.random()})).sort((a,b)=>b.p-a.p||a.r-b.r).slice(0,n).map(x=>x.c)}
 function fillBots(ph){
   if(!S.practice)return;const key=phaseKey(ph);
@@ -357,7 +357,7 @@ function render(force){
   else if(ph==='home'){title='THE HOUSE';text=`${left.length} housemates left. ${N} will be nominated and ${E} will be evicted this session.`}
   else if(ph==='nom'){title='NOMINATION';text='Housemates still in the house give 2 points to one face and 1 point to another. Long-press a face to say why.'}
   else if(ph==='nomrev'){title='NOMINEES';text=S.rv<S.nom.length?'The nominees are...':'These housemates are up for eviction.'}
-  else if(ph==='evi'){title='EVICTION';text='Everyone votes, even evicted housemates. 2 points and 1 point, only on the nominees.'}
+  else if(ph==='evi'){title='EVICTION';text='Everyone votes, even evicted housemates. Double tap the one to evict, single tap the one to save. Nominees only.'}
   else if(ph==='evirev'){title='EVICTION';text=S.rv<S.evn.length?'The housemates leaving the house are...':'The house has spoken.'}
   else if(ph==='fin'){title='THE BIG 4';text='Four housemates made it. Everyone else will vote for the Big Winner.'}
   else if(ph==='finv'){title='BIG WINNER VOTE';text='Evicted housemates vote for their Big Winner. One tap, one vote.'}
@@ -420,7 +420,7 @@ function dataH(){
   let h='';
   S.hist.forEach(x=>{
     h+=`<h4>Session ${x.ses}: nomination points</h4>`+(rank(x.nomAll||{}).map(([n,v])=>row(n,v,x.nominees.includes(n)?'nominee':'')).join('')||'<p>No votes.</p>');
-    h+=`<h4>Session ${x.ses}: eviction points</h4>`+(rank(x.ept||{}).map(([n,v])=>row(n,v,x.evicted.includes(n)?'evicted':'saved')).join('')||'<p>No votes.</p>');
+    h+=`<h4>Session ${x.ses}: eviction score (evict +2, save -1)</h4>`+(rank(x.ept||{}).map(([n,v])=>row(n,v,x.evicted.includes(n)?'evicted':'saved')).join('')||'<p>No votes.</p>');
   });
   if(S.rv>=1&&S.ph==='finrev')h+='<h4>Big Winner votes</h4>'+rank(S.wcnt||{}).map(([n,v])=>row(n,v,n===S.winner?'winner':'')).join('');
   return h||'<p>No data yet.</p>';
@@ -498,7 +498,7 @@ function pRender(){
   else if(ph==='home'){title=meOut?'EVICTED':'IN THE HOUSE';text=meOut?'You can still vote when eviction opens.':'Look at the big screen. Nomination opens soon.'}
   else if(ph==='nom'){if(meOut){title='EVICTED';text='Only housemates in the house can nominate. Watch the big screen.'}else{mode='pad';pool=NAMES.filter(n=>!gone(n)&&n!==pname);title='NOMINATE';text='Tap a face twice for 2 points. Tap another face once for 1 point. Long-press a face to say why.'}}
   else if(ph==='nomrev'){title='NOMINEES';text='Look at the big screen.'}
-  else if(ph==='evi'){const nl=st.nom||[];if(nl.includes(pname)&&nl.length<2){title='NOMINEE';text='Waiting...'}else{mode='pad';pool=nl.filter(n=>n!==pname);title='EVICT';text='Tap a nominee twice for 2 points, another once for 1 point.'}}
+  else if(ph==='evi'){const nl=st.nom||[];if(nl.includes(pname)&&nl.length<2){title='NOMINEE';text='Waiting...'}else{mode='pad';pool=nl.filter(n=>n!==pname);title='EVICT';text='Tap a nominee twice to EVICT. Tap another once to SAVE.'}}
   else if(ph==='evirev'){title='EVICTION';text='Look at the big screen.'}
   else if(ph==='fin'){title=(st.fin||[]).includes(pname)?'YOU ARE IN THE BIG 4!':'THE BIG 4';text='Look at the big screen.'}
   else if(ph==='finv'){if((st.fin||[]).includes(pname)){title='YOU ARE IN THE BIG 4!';text='Everyone else is voting for the Big Winner.'}else{mode='pad';pool=st.fin;title='BIG WINNER';text='Tap the housemate you want as the Big Winner.'}}
@@ -520,7 +520,7 @@ function tileP(n,mode,pool,st){
   const gone=n in (st.ev||{}),isNom=st.ph==='evi'&&(st.nom||[]).includes(n);
   let cls=gone?'gone':'',extra='';
   if(isNom)cls+=' nominee';
-  if(mode==='pad'){if(!pool.includes(n))cls+=' off';else{if(picks.two===n){cls+=' sel2';extra+=st.ph==='finv'?'<span class="badge">&#10003;</span>':'<span class="badge">2</span>'}else if(picks.one===n){cls+=' sel1';extra+='<span class="badge b1">1</span>'}if(picks.cm[n]&&(picks.two===n||picks.one===n))extra+='<span class="cm"></span>'}}
+  if(mode==='pad'){if(!pool.includes(n))cls+=' off';else{if(picks.two===n){cls+=' sel2';extra+=st.ph==='finv'?'<span class="badge">&#10003;</span>':st.ph==='evi'?'<span class="badge">&#10005;</span>':'<span class="badge">2</span>'}else if(picks.one===n){cls+=' sel1';extra+=st.ph==='evi'?'<span class="badge b1">&#9829;</span>':'<span class="badge b1">1</span>'}if(picks.cm[n]&&(picks.two===n||picks.one===n))extra+='<span class="cm"></span>'}}
   return`<div class="tile ${cls}" data-n="${esc(n)}"><div class="ph"><img src="${fx(n)}" alt="">${gone?'<span class="tag">EVICTED</span>':''}</div>${extra}<div class="nm">${esc(n)}</div></div>`;
 }
 function bindPad(ph){
