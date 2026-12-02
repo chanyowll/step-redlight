@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#5a2bd0">
 <title>PBB aiPO Edition</title>
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<script>const BUILD='202612020900';</script>
+<script>const BUILD='202612021000';</script>
 <link rel="icon" href="assets/pbb/star1.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -101,6 +101,9 @@ body.host{display:block}
 .drawer{position:fixed;right:2vmin;top:2vmin;bottom:2vmin;width:min(44vw,70vmin);z-index:30;padding:1.4vmin;overflow:auto}
 .drawer h3{margin:0 0 1vmin;font-size:3vmin}
 .drawer .quote{margin-bottom:1vmin}
+.drawer h4{margin:1.4vmin 0 .5vmin;font-family:var(--px);font-size:2.2vmin;color:var(--blue)}
+.drow{display:flex;justify-content:space-between;gap:1vmin;font-weight:800;font-size:2vmin;padding:.3vmin 0;border-bottom:.2vmin dashed rgba(36,20,104,.25)}
+.drow em{font-style:normal;font-size:1.5vmin;color:var(--maroon);font-family:var(--px)}
 canvas#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 .toast{position:fixed;left:50%;bottom:3vmin;transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:900;padding:.7em 1.2em;border-radius:99px;z-index:50;font-size:2vmin}
 
@@ -142,9 +145,9 @@ body.phone{overflow:auto}
 <div id="host" hidden></div>
 <div id="phone" hidden></div>
 <canvas id="confetti" hidden></canvas>
-<script src="qrcode.js?v=202612020900"></script>
-<script src="vendor/supabase.js?v=202612020900"></script>
-<script src="config.js?v=202612020900"></script>
+<script src="qrcode.js?v=202612021000"></script>
+<script src="vendor/supabase.js?v=202612021000"></script>
+<script src="config.js?v=202612021000"></script>
 <script>
 'use strict';
 /* =====================================================================================
@@ -197,7 +200,7 @@ try{const j=store.get(SKEY);S=j?JSON.parse(j):null}catch(e){S=null}
 if(!S||!S.votes||!S.ev)S=fresh();
 const active=()=>NAMES.filter(n=>!(n in S.ev));
 const save=()=>store.set(SKEY,JSON.stringify(S));
-let hostCode='',hostNet=null,showCm=false,lastSig='',resetArm=0;
+let hostCode='',hostNet=null,showCm=false,showData=false,lastSig='',resetArm=0;
 const phones=new Map(),claim={};            // pid -> {pid,name,last,ch} ; name -> pid
 const online=n=>{const pid=claim[n],p=pid&&phones.get(pid);return !!(p&&Date.now()-p.last<20000)};
 const eligibleVoters=ph=>NAMES.filter(n=>ph==='nom'?(n in S.ev?false:true):ph==='evi'?true:!S.fin.includes(n));
@@ -273,7 +276,7 @@ function fillBots(ph){
 }
 function closeNom(){
   fillBots('nom');const t=tally('nom'),{N}=planNums();
-  S.nom=pick(t,active(),N);S.pts={};S.nom.forEach(n=>S.pts[n]=t[n]||0);
+  S.nom=pick(t,active(),N);S.nomAll=t;S.pts={};S.nom.forEach(n=>S.pts[n]=t[n]||0);
   S.cms=S.cms.filter(c=>c.ses!==S.ses);
   for(const [from,v] of Object.entries(S.votes.nom)){if(!v.lk)continue;for(const [to,text] of Object.entries(v.cm||{}))if(text&&(to===v.two||to===v.one))S.cms.push({ses:S.ses,from,to,pts:to===v.two?2:1,text})}
   S.qt={};S.nom.forEach(n=>{S.qt[n]=shuffle(S.cms.filter(c=>c.ses===S.ses&&c.to===n)).slice(0,2).map(c=>c.text)});
@@ -285,7 +288,7 @@ function closeEvi(){
 }
 function endSession(){
   S.evn.forEach(n=>{S.ev[n]=S.ses});
-  S.hist.push({ses:S.ses,nominees:S.nom.slice(),evicted:S.evn.slice()});
+  S.hist.push({ses:S.ses,nominees:S.nom.slice(),evicted:S.evn.slice(),nomAll:S.nomAll||{},ept:S.ept||{}});
   const left=active();
   if(left.length<=4||S.ses>=SESSIONS){S.fin=left;S.ph='fin'}else{S.ses++;S.ph='home'}
   S.nom=[];S.evn=[];S.rv=0;
@@ -315,7 +318,8 @@ function secondary(){
   const r=[];
   if(S.ph==='nomrev'&&S.rv===0)r.push({t:'REOPEN VOTING',f:()=>{S.ph='nom'}});
   if(S.ph==='evirev'&&S.rv===0)r.push({t:'REOPEN VOTING',f:()=>{S.ph='evi'}});
-  if(['nomrev','evi','evirev'].includes(S.ph)||S.hist.length)r.push({t:'COMMENTS',f:()=>{showCm=!showCm}});
+  if(['nomrev','evi','evirev'].includes(S.ph)||S.hist.length)r.push({t:'COMMENTS',f:()=>{showCm=!showCm;showData=false}});
+  if(['fin','finv','finrev'].includes(S.ph))r.push({t:'DATA',f:()=>{showData=!showData;showCm=false}});
   if(S.ph==='lobby'||S.ph==='home')r.push({t:S.practice?'PRACTICE: ON':'PRACTICE: OFF',f:()=>{S.practice=!S.practice}});
   if(S.cms.length||S.hist.length)r.push({t:'EXPORT',f:exportCsv,keep:1});
   r.push({t:resetArm>Date.now()?'TAP AGAIN: ERASE ALL':'RESET',f:()=>{if(resetArm>Date.now()){newGame();resetArm=0}else resetArm=Date.now()+4000},cls:'red'});
@@ -326,7 +330,8 @@ function exportCsv(){
   const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
   let c='session,from,to,points,comment\n'+S.cms.map(x=>[x.ses,x.from,x.to,x.pts,q(x.text)].join(',')).join('\n');
   c+='\n\nsession,nominees,evicted\n'+S.hist.map(h=>[h.ses,q(h.nominees.join(' / ')),q(h.evicted.join(' / '))].join(',')).join('\n');
-  if(S.winner)c+='\n\nBig Winner,'+S.winner;
+  c+='\n\nsession,phase,name,points\n'+S.hist.flatMap(h=>[...Object.entries(h.nomAll||{}).map(([n,v])=>[h.ses,'nomination',n,v]),...Object.entries(h.ept||{}).map(([n,v])=>[h.ses,'eviction',n,v])].map(r=>r.join(','))).join('\n');
+  if(S.winner)c+='\n\nBig Winner,'+S.winner+'\n'+Object.entries(S.wcnt||{}).map(([n,v])=>n+','+v).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download='pbb-results.csv';document.body.appendChild(a);a.click();a.remove();
 }
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
@@ -337,7 +342,7 @@ function drawQr(el,text){
 }
 function tileH(n,cls,extra){return`<div class="tile ${cls||''}"><div class="ph"><img src="${fx(n)}" alt="${esc(n)}">${extra||''}</div><div class="nm">${esc(n)}</div></div>`}
 function updateProg(){const [a,b]=progress(),i=$('#progI'),t=$('#progT');if(i)i.style.width=(b?Math.round(a/b*100):0)+'%';if(t)t.textContent=a+' / '+b+' locked in'}
-function sigNow(){return JSON.stringify([S.ph,S.ses,S.rv,Object.keys(S.ev).length,S.nom,S.evn,S.winner,showCm,S.practice,resetArm>Date.now(),S.ph==='lobby'?NAMES.filter(online):0])}
+function sigNow(){return JSON.stringify([S.ph,S.ses,S.rv,Object.keys(S.ev).length,S.nom,S.evn,S.winner,showCm,showData,S.practice,resetArm>Date.now(),S.ph==='lobby'?NAMES.filter(online):0])}
 function render(force){
   const sg=sigNow();if(!force&&sg===lastSig){updateProg();return}lastSig=sg;
   const left=active(),{N,E}=planNums(),ph=S.ph,p=primary(),ses=Math.min(S.ses,SESSIONS);
@@ -362,18 +367,18 @@ function render(force){
     const order=S.nom.slice().reverse();
     stage=`<div class="stagebox"><h1 class="pxt">NOMINATED!</h1><div class="cards">${order.map((n,i)=>{
       const up=i<S.rv,fresh=i===S.rv-1;
-      return`<div class="ncol"><div class="ncard paper ${up?(fresh?'pop':''):'q'}"><div class="ph"><img src="${fx(n)}" alt=""></div><div class="nm">${esc(n)}</div><div class="pts">${S.pts[n]||0} pts</div></div>${up&&S.rv>=S.nom.length?(S.qt[n]||[]).map(t=>`<div class="quote"><small>SABI NG ISANG HOUSEMATE</small>${esc(t)}</div>`).join(''):''}</div>`}).join('')}</div></div>`;
+      return`<div class="ncol"><div class="ncard paper ${up?(fresh?'pop':''):'q'}"><div class="ph"><img src="${fx(n)}" alt=""></div><div class="nm">${esc(n)}</div></div>${up&&S.rv>=S.nom.length?(S.qt[n]||[]).map(t=>`<div class="quote"><small>SABI NG ISANG HOUSEMATE</small>${esc(t)}</div>`).join(''):''}</div>`}).join('')}</div></div>`;
   }else if(ph==='evirev'){
     const out=S.evn.slice(0,S.rv),done=S.rv>=S.evn.length;
     stage=`<div class="stagebox"><h1 class="pxt">${done?'THE RESULT':'EVICTION NIGHT'}</h1><div class="cards">${S.nom.map(n=>{
       const o=out.includes(n),fresh=o&&out[out.length-1]===n&&S.rv>0;
-      return`<div class="ncol"><div class="ncard paper ${o?'out':''} ${done&&!o?'saved':''}"><div class="ph"><img src="${fx(n)}" alt=""></div><div class="nm">${esc(n)}</div><div class="pts">${S.ept[n]||0} pts</div>${o?'<span class="stamp">EVICTED</span>':(done?'<span class="stamp ok">SAVED</span>':'')}</div></div>`}).join('')}</div></div>`;
+      return`<div class="ncol"><div class="ncard paper ${o?'out':''} ${done&&!o?'saved':''}"><div class="ph"><img src="${fx(n)}" alt=""></div><div class="nm">${esc(n)}</div>${o?'<span class="stamp">EVICTED</span>':(done?'<span class="stamp ok">SAVED</span>':'')}</div></div>`}).join('')}</div></div>`;
   }else if(ph==='fin'||ph==='finv'){
     stage=`<div class="stagebox"><h1 class="pxt">${ph==='fin'?'THE BIG 4':'WHO IS YOUR BIG WINNER?'}</h1><div class="cards">${S.fin.map(n=>`<div class="ncol"><div class="ncard paper"><div class="ph"><img src="${fx(n)}" alt=""></div><div class="nm">${esc(n)}</div></div></div>`).join('')}</div></div>`;
   }else if(ph==='finrev'){
     const rev=S.rv>=1;
     stage=`<div class="stagebox"><h1 class="pxt">${rev?'BIG WINNER!':'AND THE BIG WINNER IS...'}</h1><div class="cards">${S.fin.map(n=>{const w=rev&&n===S.winner;
-      return`<div class="ncol" style="${w?'max-width:34vmin':''}"><div class="ncard paper ${w?'saved pop':''} ${rev&&!w?'out':''}"><div class="ph"><img src="${fx(n)}" alt=""></div><div class="nm">${esc(n)}</div>${rev?`<div class="pts">${S.wcnt[n]||0} vote${(S.wcnt[n]||0)===1?"":"s"}</div>`:''}${w?'<span class="stamp ok">WINNER</span>':''}</div></div>`}).join('')}</div></div>`;
+      return`<div class="ncol" style="${w?'max-width:34vmin':''}"><div class="ncard paper ${w?'saved pop':''} ${rev&&!w?'out':''}"><div class="ph"><img src="${fx(n)}" alt=""></div><div class="nm">${esc(n)}</div>${w?'<span class="stamp ok">WINNER</span>':''}</div></div>`}).join('')}</div></div>`;
   }
   const sec=secondary();
   $('#host').innerHTML=`
@@ -393,6 +398,7 @@ function render(force){
       </div>
     </div>
     <div class="stage">${stage}</div>
+    ${showData?`<div class="drawer paper"><h3 class="pxt">DATA: ALL SCORES</h3>${dataH()}</div>`:''}
     ${showCm?`<div class="drawer paper"><h3 class="pxt">COMMENTS</h3>${S.cms.length?S.cms.slice().reverse().map(c=>`<div class="quote"><small>SESSION ${c.ses} · PARA KAY ${esc(c.to.toUpperCase())}</small>${esc(c.text)}</div>`).join(''):'<p>No comments yet.</p>'}</div>`:''}`;
   const mb=$('#mainBtn');if(mb){mb.onclick=()=>runAct(p.f);mb.disabled=!!p.d}
   document.querySelectorAll('.ctl2 .btn').forEach(b=>b.onclick=()=>{const s=sec[+b.dataset.i];if(s.keep){s.f();return}runAct(s.f)});
@@ -402,6 +408,17 @@ function render(force){
     drawQr($('#qr'),url);$('#jurl').textContent=url.replace(/^https?:\/\//,'').replace(/&.*$/,'');
   }
   updateProg();
+}
+const rank=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
+function dataH(){
+  const row=(n,v,tag)=>`<div class="drow"><span>${esc(n)}${tag?` <em>${tag}</em>`:''}</span><b>${v}</b></div>`;
+  let h='';
+  S.hist.forEach(x=>{
+    h+=`<h4>Session ${x.ses}: nomination points</h4>`+(rank(x.nomAll||{}).map(([n,v])=>row(n,v,x.nominees.includes(n)?'nominee':'')).join('')||'<p>No votes.</p>');
+    h+=`<h4>Session ${x.ses}: eviction points</h4>`+(rank(x.ept||{}).map(([n,v])=>row(n,v,x.evicted.includes(n)?'evicted':'saved')).join('')||'<p>No votes.</p>');
+  });
+  if(S.rv>=1&&S.ph==='finrev')h+='<h4>Big Winner votes</h4>'+rank(S.wcnt||{}).map(([n,v])=>row(n,v,n===S.winner?'winner':'')).join('');
+  return h||'<p>No data yet.</p>';
 }
 function confetti(){
   const c=$('#confetti');c.hidden=false;c.width=innerWidth;c.height=innerHeight;const g=c.getContext('2d');
