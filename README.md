@@ -47,3 +47,15 @@ Up to 25 players. A round lasts 3 minutes.
 - The runners win by defusing the bomb, or when the 3 minutes run out and not every runner is frozen. The tayas win only by freezing every runner, so they have to keep chasing.
 - The ice takes 2 seconds to set before a runner can be freed, and a freed runner cannot be frozen again for 2 seconds.
 - Points: runners get 1 per second free, 25 per runner freed and 100 for defusing; tayas get 15 per freeze; everyone on the winning side gets 100.
+
+## PBB aiPO EDITION
+
+A Pinoy Big Brother style house game for the Christmas party (`pbb.html`, art in `assets/pbb/`). Pick it on the home page, then Host. The big screen controls everything; phones join by QR code, tap their own face and vote.
+
+- The 23 faces and names are fixed in the page (`NAMES`) and the pictures are in `assets/pbb/faces/` (file name = name on the picture). To change the group, change that list and the pictures.
+- Sessions (nominees / evicted): 5/3, 5/3, 5/3, 5/3, 5/3, 4/2, 4/2, which takes 23 players down to the Big 4 after session 7 (`PLAN` in the page).
+- Nomination: only players still in the house vote. A face tapped once is 1 point, twice is 2 points; one face gets 2 and another gets 1, then Lock in. Pressing and holding a face opens a comment box (the reason). The top scorers become the nominees; ties and missing votes are filled in randomly so the number is always exact.
+- Eviction: everyone votes, evicted players too, only on the nominees, same 2 + 1 points. Top scorers are evicted; ties and missing votes are again filled in randomly.
+- The host reveals nominees and evictees one by one, can show all comments, and can reopen voting before revealing.
+- After session 7 the other 19 players vote for one of the Big 4. The most votes wins the Big Winner; a tie is settled randomly.
+- Practice mode (host buttons before the game) lets the computer vote for players who have not joined. The game is saved in the host's browser, so a refresh keeps it. EXPORT saves the comments and results as a file.

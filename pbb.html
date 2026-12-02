@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#5a2bd0">
+<title>PBB aiPO Edition</title>
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<script>const BUILD='202612020900';</script>
+<link rel="icon" href="assets/pbb/star1.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@600;800;900&display=swap">
+<style>
+/* PINOY BIG BROTHER aiPO EDITION: glossy purple-to-cyan show look, cream grid paper, torn paper, halftone stars.
+   Deliberately not the pixel-arcade look of the other STEP games. */
+:root{
+  --navy:#1d1170; --ink:#241468; --purple:#6a2fe0; --violet:#8b4dff; --cyan:#2ee6ff; --pink:#ff3ea5;
+  --blue:#0b49d6; --cream:#f8f1e1; --paper:#fffaf0; --yellow:#ffc933; --red:#d93a2b; --maroon:#8f2417; --green:#12a150;
+  --px:'Pixelify Sans','Courier New',monospace; --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:var(--body);color:var(--ink);background:#5a2bd0 url(assets/pbb/bg.jpg) center/cover fixed;overflow:hidden}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+.pxt{font-family:var(--px);font-weight:700;color:#3b1fb0;letter-spacing:.04em;text-shadow:.22em .22em 0 var(--cyan),-.14em -.1em 0 var(--pink)}
+.pill{display:inline-block;font-family:var(--px);font-weight:700;background:var(--navy);color:#fff;padding:.25em .8em;border-radius:99px;letter-spacing:.06em}
+.btn{font-family:var(--px);font-weight:700;letter-spacing:.05em;border:.2em solid var(--navy);background:var(--yellow);color:var(--navy);padding:.55em 1em;border-radius:.7em;box-shadow:0 .25em 0 var(--navy)}
+.btn:active{transform:translateY(.2em);box-shadow:0 .05em 0 var(--navy)}
+.btn.alt{background:var(--paper)}
+.btn.red{background:var(--red);color:#fff}
+.btn:disabled{opacity:.45;box-shadow:none}
+.deco{position:absolute!important;pointer-events:none;z-index:0!important}
+.paper{background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(70,60,140,.09) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(70,60,140,.09) 23px 24px),var(--paper);border:.28em solid var(--navy);border-radius:.9em;box-shadow:0 0 0 .2em rgba(255,255,255,.35),0 .6em 2.2em rgba(40,10,120,.55)}
+
+/* ---------- faces ---------- */
+.tile{position:relative;min-width:0;text-align:center;transition:transform .15s}
+.tile .ph{position:relative;aspect-ratio:1;border-radius:.35em;overflow:hidden;background:#999}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none}
+.tile .nm{font-family:var(--px);font-weight:700;color:var(--navy);line-height:1.15;margin-top:.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.gone .ph img{filter:grayscale(1) contrast(.9) brightness(.8)}
+.tile.gone .nm{color:#777;text-decoration:line-through}
+.tile .tag{position:absolute;left:50%;transform:translateX(-50%);bottom:12%;font-family:var(--px);font-weight:700;font-size:.7em;white-space:nowrap;padding:.1em .6em;border-radius:.3em;background:var(--red);color:#fff;border:.15em solid #fff}
+.tile.nominee .ph{outline:.28em solid var(--yellow);box-shadow:0 0 1.4em var(--yellow)}
+.tile.nominee .tag{background:var(--yellow);color:var(--navy);border-color:var(--navy)}
+.dot{position:absolute;top:.3em;right:.3em;width:.8em;height:.8em;border-radius:50%;background:#bbb;border:.15em solid #fff}
+.dot.on{background:#27d36b}
+
+/* ================= HOST ================= */
+body.host{display:block}
+#host{position:fixed;inset:0;display:flex;gap:2vmin;padding:2.2vmin 2.6vmin;align-items:stretch;justify-content:center;font-size:2.1vmin}
+#host>*{position:relative;z-index:1}
+.side{width:min(31vw,46vmin);display:flex;flex-direction:column;gap:1.4vmin;min-height:0}
+.side .logo{height:24vh;width:auto;margin:0 auto;display:block;filter:drop-shadow(0 0 .35em #fff) drop-shadow(0 0 .7em rgba(255,255,255,.8))}
+.panel{padding:1.4vmin 1.6vmin;display:flex;flex-direction:column;gap:1vmin}
+.panel h2{margin:0;font-size:3.4vmin;line-height:1.05}
+.panel p{margin:0;font-weight:800;font-size:2.2vmin;line-height:1.3}
+.sesrow{display:flex;gap:1vmin;align-items:center;justify-content:space-between}
+.sesrow .pill{font-size:2.1vmin;white-space:nowrap}
+.big{font-size:2.8vmin;padding:.5em .6em;width:100%}
+.ctl2{display:flex;gap:.8vmin;flex-wrap:wrap}
+.ctl2 .btn{font-size:1.7vmin;padding:.4em .7em;flex:1 1 auto}
+.prog{height:2.4vmin;border-radius:99px;border:.25vmin solid var(--navy);background:#fff;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .3s}
+.progt{font-family:var(--px);font-weight:700;font-size:2.4vmin;color:var(--navy)}
+.qr{background:#fff;padding:1vmin;border-radius:1vmin;border:.3vmin solid var(--navy);width:min(100%,17vmin);align-self:center}
+.qr canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
+.code{font-family:var(--px);font-weight:700;font-size:4.6vmin;text-align:center;letter-spacing:.2em;color:var(--blue)}
+.jurl{font-size:1.5vmin;text-align:center;word-break:break-all;opacity:.7;font-weight:800}
+.stage{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;min-height:0}
+.wallbox{width:min(100%,calc((100vh - 5vmin)*1.2));padding:1.6vmin}
+.wall{display:grid;grid-template-columns:repeat(6,1fr);gap:1.2vmin 1vmin}
+.wall .tile .nm{font-size:2.1vmin}
+.wall .tile .tag{font-size:1.5vmin}
+.stagebox{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;text-align:center}
+.stagebox h1{margin:0;font-size:7vmin;line-height:1}
+.stagebox .sub{font-weight:900;font-size:2.8vmin;color:#fff;text-shadow:0 .1em .3em rgba(30,10,100,.7)}
+.cards{display:flex;gap:2vmin;justify-content:center;align-items:flex-start;flex-wrap:nowrap;width:100%}
+.ncol{display:flex;flex-direction:column;align-items:center;gap:1vmin;flex:1 1 0;max-width:24vmin;min-width:0}
+.ncard{position:relative;width:100%;padding:.8vmin;border-radius:1vmin;transition:transform .4s}
+.ncard .ph{aspect-ratio:1;border-radius:.6vmin;overflow:hidden;background:#fff}
+.ncard img{width:100%;height:100%;object-fit:cover;display:block}
+.ncard .nm{font-family:var(--px);font-weight:700;font-size:3vmin;color:var(--navy);text-align:center;margin-top:.4vmin}
+.ncard .pts{font-family:var(--px);font-weight:700;font-size:2.2vmin;color:var(--blue);text-align:center}
+.ncard.q .ph img{filter:brightness(0) blur(.5vmin);opacity:.5}
+.ncard.q .nm,.ncard.q .pts{visibility:hidden}
+.ncard.q::after{content:'?';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--px);font-weight:700;font-size:12vmin;color:var(--violet)}
+.ncard.pop{animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.4) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
+.ncard.out .ph img{filter:grayscale(1) brightness(.75)}
+.ncard.saved{box-shadow:0 0 0 .6vmin var(--green),0 0 2.4vmin var(--green)}
+.stamp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-12deg);font-family:var(--px);font-weight:700;font-size:4vmin;color:#fff;background:var(--red);padding:.1em .45em;border:.4vmin solid #fff;border-radius:.6vmin;letter-spacing:.06em;box-shadow:0 .6vmin 1.6vmin rgba(0,0,0,.5);animation:stampin .35s cubic-bezier(.2,1.8,.4,1)}
+.stamp.ok{background:var(--green);font-size:3.2vmin}
+@keyframes stampin{0%{transform:translate(-50%,-50%) rotate(-12deg) scale(3);opacity:0}100%{transform:translate(-50%,-50%) rotate(-12deg) scale(1);opacity:1}}
+.quote{background:var(--paper);border:.25vmin solid var(--navy);border-radius:.8vmin;padding:.9vmin 1.1vmin;font-weight:800;font-size:1.9vmin;line-height:1.25;text-align:left;box-shadow:0 .4vmin 0 var(--navy);width:100%;overflow-wrap:anywhere}
+.quote small{display:block;font-family:var(--px);color:var(--blue);margin-bottom:.3vmin}
+.crown{font-family:var(--px);font-weight:700;font-size:3vmin;color:var(--maroon)}
+.drawer{position:fixed;right:2vmin;top:2vmin;bottom:2vmin;width:min(44vw,70vmin);z-index:30;padding:1.4vmin;overflow:auto}
+.drawer h3{margin:0 0 1vmin;font-size:3vmin}
+.drawer .quote{margin-bottom:1vmin}
+canvas#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.toast{position:fixed;left:50%;bottom:3vmin;transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:900;padding:.7em 1.2em;border-radius:99px;z-index:50;font-size:2vmin}
+
+/* ================= PHONE ================= */
+body.phone{overflow:auto}
+#phone{min-height:100%;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font-size:16px;position:relative}
+#phone>*{position:relative;z-index:1}
+.plogo{width:92px;display:block;margin:2px auto 6px;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 10px rgba(255,255,255,.8))}
+.pbanner{padding:10px 12px;text-align:center;margin-bottom:10px}
+.pbanner h2{margin:0;font-size:22px;line-height:1.1}
+.pbanner p{margin:4px 0 0;font-weight:800;font-size:14px;line-height:1.3}
+.pwall{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px;padding:10px;margin-bottom:12px}
+.pwall .tile .nm{font-size:13px}
+.pwall .tile .tag{font-size:10px}
+.pwall.pad .tile{cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.pwall.pad .tile.off{opacity:.3;pointer-events:none}
+.pwall .tile.sel2 .ph,.pwall .tile.sel1 .ph{outline:4px solid var(--yellow);box-shadow:0 0 14px var(--yellow)}
+.pwall .tile.sel1 .ph{outline-color:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.badge{position:absolute;top:-4px;left:-4px;width:26px;height:26px;border-radius:50%;background:var(--yellow);color:var(--navy);border:3px solid var(--navy);font-family:var(--px);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;z-index:2}
+.badge.b1{background:var(--cyan)}
+.cm{position:absolute;right:-3px;top:-4px;width:22px;height:22px;border-radius:50%;background:var(--pink);border:3px solid #fff;z-index:2}
+.cm::after{content:'';position:absolute;left:5px;top:5px;width:6px;height:5px;border:2px solid #fff;border-radius:3px;box-sizing:content-box}
+.pbar{position:sticky;bottom:0;padding-top:8px;margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.pbar .btn{width:100%;font-size:20px;padding:.7em}
+.hint{text-align:center;color:#fff;font-weight:900;font-size:13px;text-shadow:0 1px 4px rgba(30,10,100,.8)}
+.sheet{position:fixed;inset:0;background:rgba(20,5,70,.75);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet .box{width:100%;max-width:520px;padding:16px;border-radius:18px 18px 0 0;border-bottom:0;display:flex;flex-direction:column;gap:10px}
+.sheet h3{margin:0;font-size:24px}
+.sheet textarea{width:100%;min-height:42vh;border:3px solid var(--navy);border-radius:10px;padding:12px;font:800 18px/1.35 var(--body);color:var(--ink);background:#fff;resize:none}
+.sheet .row{display:flex;gap:10px}.sheet .row .btn{flex:1;font-size:18px}
+.pick h2{margin:0}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;flex:1}
+.inp{width:100%;max-width:260px;font:900 28px var(--px);text-align:center;letter-spacing:.2em;text-transform:uppercase;padding:10px;border:4px solid var(--navy);border-radius:12px;background:#fff;color:var(--navy)}
+.winner{width:min(70vw,300px)}
+.conn{position:fixed;top:0;left:0;right:0;background:var(--red);color:#fff;font-weight:900;text-align:center;padding:6px;z-index:70;font-size:14px}
+</style>
+</head>
+<body>
+<div id="host" hidden></div>
+<div id="phone" hidden></div>
+<canvas id="confetti" hidden></canvas>
+<script src="qrcode.js?v=202612020900"></script>
+<script src="vendor/supabase.js?v=202612020900"></script>
+<script src="config.js?v=202612020900"></script>
+<script>
+'use strict';
+/* =====================================================================================
+   PBB aiPO EDITION: a Pinoy Big Brother style house game for the Christmas party.
+   The big screen (?mode=host) is the boss: it holds all state and decides every phase.
+   Phones (?room=CODE) only show faces and send votes. Supabase Realtime broadcast only.
+   Phases: lobby > home > nom (nominate) > nomrev > evi (evict) > evirev > home ... > fin > finv > finrev
+   ===================================================================================== */
+const PV=1;
+const NAMES=['Angel','Benj','Bryan','Cha','Chan','Chezka','Dana','Elaine','Enzo','James','Jay','Jon','Josh','Joy','Leo','Majing','Mary','May','Micay','MJ','Steve','Vane','Wilms'];
+const PLAN=[[5,3],[5,3],[5,3],[5,3],[5,3],[4,2],[4,2]];      // [nominees, evictees] per session: 23 players become the Big 4 after session 7
+const SESSIONS=PLAN.length;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fx=n=>'assets/pbb/faces/'+n+'.jpg';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const params=new URLSearchParams(location.search);
+const urlRoom=(params.get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+const MODE=(urlRoom||params.get('mode')==='player')?'player':'host';
+const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode=()=>{let s='';for(let i=0;i<4;i++)s+=CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)];return s};
+const newId=()=>{let s='';const a='abcdefghijkmnpqrstuvwxyz23456789';for(let i=0;i<12;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
+const cleanId=s=>String(s||'').replace(/[^a-z0-9]/gi,'').slice(0,24);
+const chName=(code,part)=>'pbb-'+code+'-'+part;
+const LIVE_URL='https://chanyowll.github.io/step-redlight/pbb.html';
+let sbc=null;
+function sb(){if(!sbc){const c=window.STEP_CONFIG||{};sbc=window.supabase.createClient(c.supabaseUrl,c.supabaseKey,{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:20}}})}return sbc}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const BOT_LINES=['Laging present at laging masaya!','Sobrang active sa lahat ng activities.','Pinakamalakas ang energy sa buong team.','Siya ang pinaka-kwela ngayong gabi.','Pinaka-maaasahan kapag may kailangan.','Alam niya lahat ng sagot, nakakainis!','Maingay pero love namin.','Strategic ang galawan, kaya delikado.'];
+
+/* ---------------- sound (made with the browser, no files) ---------------- */
+const SND=(()=>{let ac=null;
+  const ctx=()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac};
+  const tone=(f,d,type,vol,when,slide)=>{const a=ctx();if(!a)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)};
+  return{unlock(){ctx()},
+    reveal(){tone(220,.12,'triangle',.25);tone(330,.12,'triangle',.25,.1);tone(660,.35,'square',.12,.2)},
+    evict(){tone(300,.5,'sawtooth',.15,0,70);tone(150,.7,'square',.12,.15,50)},
+    saved(){tone(523,.12,'triangle',.2);tone(784,.3,'triangle',.2,.12)},
+    drum(){for(let i=0;i<16;i++)tone(120+i*6,.08,'triangle',.18,i*.09)},
+    fan(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.28,'square',.12,i*.14))},
+    open(){tone(440,.1,'square',.1);tone(880,.18,'square',.1,.1)}}})();
+
+/* =====================================================================================
+   HOST
+   ===================================================================================== */
+const SKEY='pbb-state';
+const fresh=()=>({ph:'lobby',ses:1,ev:{},nom:[],evn:[],pts:{},ept:{},votes:{nom:{},evi:{},win:{}},rv:0,fin:[],winner:'',wcnt:{},hist:[],cms:[],qt:{},practice:false});
+let S=null;
+try{const j=store.get(SKEY);S=j?JSON.parse(j):null}catch(e){S=null}
+if(!S||!S.votes||!S.ev)S=fresh();
+const active=()=>NAMES.filter(n=>!(n in S.ev));
+const save=()=>store.set(SKEY,JSON.stringify(S));
+let hostCode='',hostNet=null,showCm=false,lastSig='',resetArm=0;
+const phones=new Map(),claim={};            // pid -> {pid,name,last,ch} ; name -> pid
+const online=n=>{const pid=claim[n],p=pid&&phones.get(pid);return !!(p&&Date.now()-p.last<20000)};
+const eligibleVoters=ph=>NAMES.filter(n=>ph==='nom'?(n in S.ev?false:true):ph==='evi'?true:!S.fin.includes(n));
+function planNums(){const a=active().length;let E=Math.min(PLAN[Math.min(S.ses,SESSIONS)-1][1],Math.max(1,a-4));if(S.ses>=SESSIONS)E=Math.max(1,a-4);const N=Math.min(a,Math.max(E,PLAN[Math.min(S.ses,SESSIONS)-1][0]));return{N,E}}
+
+function startHost(){
+  document.body.classList.add('host');$('#host').hidden=false;
+  addEventListener('click',()=>SND.unlock(),{once:true});
+  addEventListener('keydown',e=>{if((e.code==='Space'||e.key==='Enter')&&!['TEXTAREA','INPUT'].includes(document.activeElement.tagName)){e.preventDefault();const p=primary();if(p&&!p.d)runAct(p.f)}});
+  startHostNet();render(true);
+  setInterval(()=>{bcast();updateProg();if(S.ph==='lobby')render()},2500);
+}
+function startHostNet(){
+  hostCode=store.get('pbb-room')||'';if(!hostCode){hostCode=newCode();store.set('pbb-room',hostCode)}
+  if(!window.supabase||!window.STEP_CONFIG){toast('The game server could not load.');return}
+  const game=sb().channel(chName(hostCode,'game'),{config:{broadcast:{self:false}}});
+  hostNet={game,ok:false};
+  game.on('broadcast',{event:'join'},({payload})=>onJoin(payload||{}));
+  game.subscribe(st=>{hostNet.ok=st==='SUBSCRIBED';if(hostNet.ok)bcast(true)});
+}
+function onJoin(m){
+  const pid=cleanId(m.pid),name=String(m.name||'');if(!pid||!NAMES.includes(name))return;
+  const other=claim[name];
+  if(other&&other!==pid&&online(name))return;                       // that face is taken by a phone that is still connected
+  for(const [n,p] of Object.entries(claim))if(p===pid&&n!==name)delete claim[n];   // one phone, one face
+  claim[name]=pid;
+  let p=phones.get(pid);
+  if(!p){const ch=sb().channel(chName(hostCode,'p-'+pid),{config:{broadcast:{self:false}}});
+    p={pid,name,last:Date.now(),ch};
+    ch.on('broadcast',{event:'vote'},({payload})=>{p.last=Date.now();onVote(p.pid,payload||{})});
+    ch.on('broadcast',{event:'hb'},()=>{p.last=Date.now()});
+    ch.subscribe();phones.set(pid,p)}
+  p.name=name;p.last=Date.now();
+  if(S.ph==='lobby')render();bcast(true);
+}
+function onVote(pid,m){
+  const p=phones.get(pid);if(!p||claim[p.name]!==pid)return;const me=p.name;
+  const ph=m.ph;if(ph!==S.ph||(m.s|0)!==S.ses)return;
+  const key=ph==='nom'?'nom':ph==='evi'?'evi':ph==='finv'?'win':'';if(!key)return;
+  if(!eligibleVoters(ph).includes(me))return;
+  const pool=ph==='nom'?active():ph==='evi'?S.nom:S.fin;
+  const two=String(m.two||''),one=String(m.one||'');
+  if(two&&(!pool.includes(two)||two===me))return;
+  if(one&&(!pool.includes(one)||one===me||one===two))return;
+  if(ph==='finv'&&one)return;
+  const cm={};if(ph==='nom'&&m.cm&&typeof m.cm==='object')for(const t of [two,one])if(t&&m.cm[t])cm[t]=String(m.cm[t]).slice(0,300);
+  S.votes[key][me]={two,one,lk:(m.lk&&two&&(ph==='finv'||one))?1:0,cm};
+  save();updateProg();bcast(true);
+}
+function phaseKey(ph){return ph==='nom'?'nom':ph==='evi'?'evi':ph==='finv'?'win':''}
+function lockedNames(){const k=phaseKey(S.ph);return k?Object.keys(S.votes[k]).filter(n=>S.votes[k][n].lk):[]}
+function progress(){const k=phaseKey(S.ph);if(!k)return[0,0];const el=eligibleVoters(S.ph).filter(online);const lk=lockedNames();return[el.filter(n=>lk.includes(n)).length,el.length]}
+function bcast(force){
+  if(!hostNet||!hostNet.ok)return;
+  const pm={};for(const [n,pid] of Object.entries(claim))if(online(n))pm[pid]=n;
+  const st={gm:'p',pv:PV,bv:BUILD,ph:S.ph,ses:S.ses,ev:S.ev,nom:S.nom,fin:S.fin,rv:S.rv,wn:S.winner,lk:lockedNames(),pm,pr:progress()};
+  hostNet.game.send({type:'broadcast',event:'st',payload:st}).catch(()=>{});
+}
+/* ---- tallies: top scorers first, ties and missing votes are filled in randomly ---- */
+function tally(key){const t={};for(const v of Object.values(S.votes[key])){if(!v.lk)continue;if(v.two)t[v.two]=(t[v.two]||0)+2;if(v.one)t[v.one]=(t[v.one]||0)+1}return t}
+function pick(t,cands,n){return cands.map(c=>({c,p:t[c]||0,r:Math.random()})).sort((a,b)=>b.p-a.p||a.r-b.r).slice(0,n).map(x=>x.c)}
+function fillBots(ph){
+  if(!S.practice)return;const key=phaseKey(ph);
+  const pool=ph==='nom'?active():ph==='evi'?S.nom:S.fin;
+  for(const n of eligibleVoters(ph)){
+    if(online(n)||(S.votes[key][n]&&S.votes[key][n].lk))continue;
+    const c=shuffle(pool.filter(x=>x!==n));if(!c.length)continue;
+    const v={two:c[0],one:ph==='finv'?'':(c[1]||''),lk:1,cm:{}};
+    if(ph==='nom'&&Math.random()<.6)v.cm[v.two]=BOT_LINES[Math.floor(Math.random()*BOT_LINES.length)];
+    if(ph!=='finv'&&!v.one)v.lk=0;
+    S.votes[key][n]=v;
+  }
+}
+function closeNom(){
+  fillBots('nom');const t=tally('nom'),{N}=planNums();
+  S.nom=pick(t,active(),N);S.pts={};S.nom.forEach(n=>S.pts[n]=t[n]||0);
+  S.cms=S.cms.filter(c=>c.ses!==S.ses);
+  for(const [from,v] of Object.entries(S.votes.nom)){if(!v.lk)continue;for(const [to,text] of Object.entries(v.cm||{}))if(text&&(to===v.two||to===v.one))S.cms.push({ses:S.ses,from,to,pts:to===v.two?2:1,text})}
+  S.qt={};S.nom.forEach(n=>{S.qt[n]=shuffle(S.cms.filter(c=>c.ses===S.ses&&c.to===n)).slice(0,2).map(c=>c.text)});
+  S.rv=0;S.ph='nomrev';
+}
+function closeEvi(){
+  fillBots('evi');const t=tally('evi'),{E}=planNums();
+  S.evn=pick(t,S.nom,E);S.ept={};S.nom.forEach(n=>S.ept[n]=t[n]||0);S.rv=0;S.ph='evirev';
+}
+function endSession(){
+  S.evn.forEach(n=>{S.ev[n]=S.ses});
+  S.hist.push({ses:S.ses,nominees:S.nom.slice(),evicted:S.evn.slice()});
+  const left=active();
+  if(left.length<=4||S.ses>=SESSIONS){S.fin=left;S.ph='fin'}else{S.ses++;S.ph='home'}
+  S.nom=[];S.evn=[];S.rv=0;
+}
+function closeWin(){
+  fillBots('finv');const c={};S.fin.forEach(n=>c[n]=0);
+  for(const v of Object.values(S.votes.win))if(v.lk&&v.two&&c[v.two]!=null)c[v.two]++;
+  S.wcnt=c;S.winner=pick(c,S.fin,1)[0];S.rv=0;S.ph='finrev';
+}
+function primary(){
+  const left=active().length;
+  switch(S.ph){
+    case 'lobby':return{t:'START THE GAME',f:()=>{S.ph='home'}};
+    case 'home':return{t:'OPEN NOMINATION',f:()=>{S.votes.nom={};S.ph='nom';SND.open()}};
+    case 'nom':return{t:'CLOSE VOTING',f:()=>{closeNom();SND.drum()}};
+    case 'nomrev':return S.rv<S.nom.length?{t:'REVEAL NEXT NOMINEE',f:()=>{S.rv++;SND.reveal()}}:{t:'OPEN EVICTION VOTING',f:()=>{S.votes.evi={};S.ph='evi';S.rv=0;SND.open()}};
+    case 'evi':return{t:'CLOSE VOTING',f:()=>{closeEvi();SND.drum()}};
+    case 'evirev':return S.rv<S.evn.length?{t:'REVEAL NEXT',f:()=>{S.rv++;SND.evict()}}:{t:(left-S.evn.length<=4||S.ses>=SESSIONS)?'SHOW THE BIG 4':'NEXT SESSION',f:endSession};
+    case 'fin':return{t:'OPEN BIG WINNER VOTE',f:()=>{S.votes.win={};S.ph='finv';SND.open()}};
+    case 'finv':return{t:'REVEAL THE BIG WINNER',f:()=>{closeWin();SND.drum()}};
+    case 'finrev':return S.rv<1?{t:'REVEAL!',f:()=>{S.rv=1;SND.fan();confetti()}}:{t:'NEW GAME',f:newGame};
+  }
+}
+function newGame(){const prac=S.practice;S=fresh();S.practice=prac}
+function runAct(f){SND.unlock();f();save();render(true);bcast(true)}
+function secondary(){
+  const r=[];
+  if(S.ph==='nomrev'&&S.rv===0)r.push({t:'REOPEN VOTING',f:()=>{S.ph='nom'}});
+  if(S.ph==='evirev'&&S.rv===0)r.push({t:'REOPEN VOTING',f:()=>{S.ph='evi'}});
+  if(['nomrev','evi','evirev'].includes(S.ph)||S.hist.length)r.push({t:'COMMENTS',f:()=>{showCm=!showCm}});
+  if(S.ph==='lobby'||S.ph==='home')r.push({t:S.practice?'PRACTICE: ON':'PRACTICE: OFF',f:()=>{S.practice=!S.practice}});
+  if(S.cms.length||S.hist.length)r.push({t:'EXPORT',f:exportCsv,keep:1});
+  r.push({t:resetArm>Date.now()?'TAP AGAIN: ERASE ALL':'RESET',f:()=>{if(resetArm>Date.now()){newGame();resetArm=0}else resetArm=Date.now()+4000},cls:'red'});
+  r.push({t:'GAMES',f:()=>{location.href='index.html'},keep:1});
+  return r;
+}
+function exportCsv(){
+  const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  let c='session,from,to,points,comment\n'+S.cms.map(x=>[x.ses,x.from,x.to,x.pts,q(x.text)].join(',')).join('\n');
+  c+='\n\nsession,nominees,evicted\n'+S.hist.map(h=>[h.ses,q(h.nominees.join(' / ')),q(h.evicted.join(' / '))].join(',')).join('\n');
+  if(S.winner)c+='\n\nBig Winner,'+S.winner;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download='pbb-results.csv';document.body.appendChild(a);a.click();a.remove();
+}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+function drawQr(el,text){
+  const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),c=el;c.width=c.height=n+4;
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,n+4,n+4);g.fillStyle='#1d1170';
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(k+2,r+2,1,1);
+}
+function tileH(n,cls,extra){return`<div class="tile ${cls||''}"><div class="ph"><img src="${fx(n)}" alt="${esc(n)}">${extra||''}</div><div class="nm">${esc(n)}</div></div>`}
+function updateProg(){const [a,b]=progress(),i=$('#progI'),t=$('#progT');if(i)i.style.width=(b?Math.round(a/b*100):0)+'%';if(t)t.textContent=a+' / '+b+' locked in'}
+function sigNow(){return JSON.stringify([S.ph,S.ses,S.rv,Object.keys(S.ev).length,S.nom,S.evn,S.winner,showCm,S.practice,resetArm>Date.now(),S.ph==='lobby'?NAMES.filter(online):0])}
+function render(force){
+  const sg=sigNow();if(!force&&sg===lastSig){updateProg();return}lastSig=sg;
+  const left=active(),{N,E}=planNums(),ph=S.ph,p=primary(),ses=Math.min(S.ses,SESSIONS);
+  let title='',text='',stage='';
+  const evLeft=S.ph==='evirev'?S.evn.slice(0,S.rv):[];
+  if(ph==='lobby'){title='JOIN THE HOUSE';text='Scan the QR code, then tap your own face.'}
+  else if(ph==='home'){title='THE HOUSE';text=`${left.length} housemates left. ${N} will be nominated and ${E} will be evicted this session.`}
+  else if(ph==='nom'){title='NOMINATION';text='Housemates still in the house give 2 points to one face and 1 point to another. Long-press a face to say why.'}
+  else if(ph==='nomrev'){title='NOMINEES';text=S.rv<S.nom.length?'The nominees are...':'These housemates are up for eviction.'}
+  else if(ph==='evi'){title='EVICTION';text='Everyone votes, even evicted housemates. 2 points and 1 point, only on the nominees.'}
+  else if(ph==='evirev'){title='EVICTION';text=S.rv<S.evn.length?'The housemates leaving the house are...':'The house has spoken.'}
+  else if(ph==='fin'){title='THE BIG 4';text='Four housemates made it. Everyone else will vote for the Big Winner.'}
+  else if(ph==='finv'){title='BIG WINNER VOTE';text='Evicted housemates vote for their Big Winner. One tap, one vote.'}
+  else if(ph==='finrev'){title='BIG WINNER';text=S.rv<1?'And the Big Winner is...':'Congratulations!'}
+  /* ---- the stage (right side) ---- */
+  if(['lobby','home','nom','evi'].includes(ph)){
+    const cells=NAMES.map(n=>{
+      const gone=n in S.ev,nm=ph==='evi'&&S.nom.includes(n);
+      return`<div class="tile ${gone?'gone':''} ${nm?'nominee':''}"><div class="ph"><img src="${fx(n)}" alt="${esc(n)}">${ph==='lobby'?`<span class="dot ${online(n)?'on':''}"></span>`:''}${gone?'<span class="tag">EVICTED</span>':nm?'<span class="tag">NOMINEE</span>':''}</div><div class="nm">${esc(n)}</div></div>`}).join('');
+    stage=`<div class="wallbox paper"><div class="wall">${cells}</div></div>`;
+  }else if(ph==='nomrev'){
+    const order=S.nom.slice().reverse();
+    stage=`<div class="stagebox"><h1 class="pxt">NOMINATED!</h1><div class="cards">${order.map((n,i)=>{
+      const up=i<S.rv,fresh=i===S.rv-1;
+      return`<div class="ncol"><div class="ncard paper ${up?(fresh?'pop':''):'q'}"><div class="ph"><img src="${fx(n)}" alt=""></div><div class="nm">${esc(n)}</div><div class="pts">${S.pts[n]||0} pts</div></div>${up&&S.rv>=S.nom.length?(S.qt[n]||[]).map(t=>`<div class="quote"><small>SABI NG ISANG HOUSEMATE</small>${esc(t)}</div>`).join(''):''}</div>`}).join('')}</div></div>`;
+  }else if(ph==='evirev'){
+    const out=S.evn.slice(0,S.rv),done=S.rv>=S.evn.length;
+    stage=`<div class="stagebox"><h1 class="pxt">${done?'THE RESULT':'EVICTION NIGHT'}</h1><div class="cards">${S.nom.map(n=>{
+      const o=out.includes(n),fresh=o&&out[out.length-1]===n&&S.rv>0;
+      return`<div class="ncol"><div class="ncard paper ${o?'out':''} ${done&&!o?'saved':''}"><div class="ph"><img src="${fx(n)}" alt=""></div><div class="nm">${esc(n)}</div><div class="pts">${S.ept[n]||0} pts</div>${o?'<span class="stamp">EVICTED</span>':(done?'<span class="stamp ok">SAVED</span>':'')}</div></div>`}).join('')}</div></div>`;
+  }else if(ph==='fin'||ph==='finv'){
+    stage=`<div class="stagebox"><h1 class="pxt">${ph==='fin'?'THE BIG 4':'WHO IS YOUR BIG WINNER?'}</h1><div class="cards">${S.fin.map(n=>`<div class="ncol"><div class="ncard paper"><div class="ph"><img src="${fx(n)}" alt=""></div><div class="nm">${esc(n)}</div></div></div>`).join('')}</div></div>`;
+  }else if(ph==='finrev'){
+    const rev=S.rv>=1;
+    stage=`<div class="stagebox"><h1 class="pxt">${rev?'BIG WINNER!':'AND THE BIG WINNER IS...'}</h1><div class="cards">${S.fin.map(n=>{const w=rev&&n===S.winner;
+      return`<div class="ncol" style="${w?'max-width:34vmin':''}"><div class="ncard paper ${w?'saved pop':''} ${rev&&!w?'out':''}"><div class="ph"><img src="${fx(n)}" alt=""></div><div class="nm">${esc(n)}</div>${rev?`<div class="pts">${S.wcnt[n]||0} vote${(S.wcnt[n]||0)===1?"":"s"}</div>`:''}${w?'<span class="stamp ok">WINNER</span>':''}</div></div>`}).join('')}</div></div>`;
+  }
+  const sec=secondary();
+  $('#host').innerHTML=`
+    <img class="deco" src="assets/pbb/torn-top.png" style="left:-4vmin;top:-6vmin;width:46vmin;opacity:.9" alt="">
+    <img class="deco" src="assets/pbb/sun.png" style="right:-3vmin;top:0;width:15vmin" alt="">
+    <img class="deco" src="assets/pbb/star1.png" style="right:3vmin;bottom:2vmin;width:15vmin;opacity:.9" alt="">
+    <img class="deco" src="assets/pbb/burst.png" style="left:0;bottom:-3vmin;width:22vmin;opacity:.85" alt="">
+    <div class="side">
+      <img class="logo" src="assets/pbb/logo.png" alt="Pinoy Big Brother aiPO edition">
+      <div class="paper panel">
+        <div class="sesrow"><span class="pill">${ph==='lobby'?'LOBBY':ph.startsWith('fin')?'FINALE':'SESSION '+ses+' / '+SESSIONS}</span><span class="pill" style="background:var(--maroon)">12.02.26</span></div>
+        <h2 class="pxt">${title}</h2><p>${text}</p>
+        ${ph==='lobby'?`<div class="qr"><canvas id="qr"></canvas></div><div class="code">${esc(hostCode)}</div><div class="jurl" id="jurl"></div><p style="text-align:center">${NAMES.filter(online).length} / ${NAMES.length} joined</p>`:''}
+        ${['nom','evi','finv'].includes(ph)?`<div class="prog"><i id="progI"></i></div><div class="progt" id="progT"></div>`:''}
+        ${p?`<button class="btn big" id="mainBtn">${p.t}</button>`:''}
+        <div class="ctl2">${sec.map((s,i)=>`<button class="btn alt ${s.cls||''}" data-i="${i}">${s.t}</button>`).join('')}</div>
+      </div>
+    </div>
+    <div class="stage">${stage}</div>
+    ${showCm?`<div class="drawer paper"><h3 class="pxt">COMMENTS</h3>${S.cms.length?S.cms.slice().reverse().map(c=>`<div class="quote"><small>SESSION ${c.ses} · PARA KAY ${esc(c.to.toUpperCase())}</small>${esc(c.text)}</div>`).join(''):'<p>No comments yet.</p>'}</div>`:''}`;
+  const mb=$('#mainBtn');if(mb){mb.onclick=()=>runAct(p.f);mb.disabled=!!p.d}
+  document.querySelectorAll('.ctl2 .btn').forEach(b=>b.onclick=()=>{const s=sec[+b.dataset.i];if(s.keep){s.f();return}runAct(s.f)});
+  if(ph==='lobby'){
+    const local=location.protocol==='file:'||/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
+    const url=(local?LIVE_URL:location.href.replace(/[?#].*$/,''))+'?room='+hostCode+'&v='+PV+'&b='+BUILD;
+    drawQr($('#qr'),url);$('#jurl').textContent=url.replace(/^https?:\/\//,'').replace(/&.*$/,'');
+  }
+  updateProg();
+}
+function confetti(){
+  const c=$('#confetti');c.hidden=false;c.width=innerWidth;c.height=innerHeight;const g=c.getContext('2d');
+  const cols=['#ffc933','#2ee6ff','#ff3ea5','#8b4dff','#ffffff','#d93a2b'];
+  const ps=Array.from({length:220},()=>({x:Math.random()*c.width,y:-Math.random()*c.height*.6,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,s:6+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.floor(Math.random()*cols.length)]}));
+  let t=0;(function f(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);g.restore()});if(++t<420)requestAnimationFrame(f);else{c.hidden=true}})();
+}
+
+/* =====================================================================================
+   PHONE
+   ===================================================================================== */
+let pcode=urlRoom,ppid='',pname='',pnet=null,pst=null,picks={two:'',one:'',cm:{}},pKey='',pLocked=false,sentAt=0,reloaded=false;
+function startPhone(){
+  document.body.classList.add('phone');$('#phone').hidden=false;
+  if(!pcode){pCode();return}
+  pname=store.get('pbb-me-'+pcode)||'';
+  ppid=store.get('pbb-pid-'+pcode)||'';if(!ppid){ppid=newId();store.set('pbb-pid-'+pcode,ppid)}
+  pConnect();pRender();
+}
+function pCode(){
+  $('#phone').innerHTML=`<div class="center"><img class="plogo" style="width:140px" src="assets/pbb/logo.png" alt=""><h2 class="pxt">ENTER THE ROOM CODE</h2><input class="inp" id="codeIn" maxlength="4" autocapitalize="characters" autocomplete="off"><button class="btn" id="codeGo">JOIN</button></div>`;
+  $('#codeGo').onclick=()=>{const c=$('#codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4)return;location.href='pbb.html?room='+c}
+}
+function pConnect(){
+  if(!window.supabase||!window.STEP_CONFIG){$('#phone').innerHTML='<div class="center"><h2 class="pxt">NO CONNECTION</h2></div>';return}
+  const game=sb().channel(chName(pcode,'game'),{config:{broadcast:{self:false}}});
+  const inbox=sb().channel(chName(pcode,'p-'+ppid),{config:{broadcast:{self:false}}});
+  pnet={game,inbox,ok:false};
+  game.on('broadcast',{event:'st'},({payload})=>{if(payload&&payload.gm==='p')pState(payload)});
+  game.subscribe(s=>{pnet.ok=s==='SUBSCRIBED';if(pnet.ok){sendJoin();const c=$('.conn');if(c)c.remove()}else if(!$('.conn')){const d=document.createElement('div');d.className='conn';d.textContent='Reconnecting...';document.body.appendChild(d)}});
+  inbox.subscribe();
+  setInterval(()=>{if(!pnet.ok)return;if(pname&&!(pst&&pst.pm&&pst.pm[ppid]===pname))sendJoin();inbox.send({type:'broadcast',event:'hb',payload:{}}).catch(()=>{});
+    if(pLocked&&pst&&!(pst.lk||[]).includes(pname)&&Date.now()-sentAt>1800)sendVote(true)},2000);
+  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+}
+function sendJoin(){if(pnet&&pnet.ok&&pname)pnet.game.send({type:'broadcast',event:'join',payload:{pid:ppid,name:pname,pv:PV}}).catch(()=>{})}
+function sendVote(lock){
+  if(!pnet||!pnet.ok||!pst)return;sentAt=Date.now();
+  const cm={};for(const t of [picks.two,picks.one])if(t&&picks.cm[t])cm[t]=picks.cm[t];
+  pnet.inbox.send({type:'broadcast',event:'vote',payload:{ph:pst.ph,s:pst.ses,two:picks.two,one:picks.one,lk:lock?1:0,cm}}).catch(()=>{});
+}
+function pState(st){
+  if(st.bv&&st.bv!==BUILD&&!reloaded){reloaded=true;try{if(!sessionStorage.getItem('pbb-reload-'+st.bv)){sessionStorage.setItem('pbb-reload-'+st.bv,'1');location.replace(location.pathname+'?room='+pcode+'&b='+st.bv);return}}catch(e){}}
+  const prev=pst;pst=st;
+  const key=st.ph+'-'+st.ses;
+  if(key!==pKey){pKey=key;picks={two:'',one:'',cm:{}};pLocked=false;
+    if(['nom','evi','finv'].includes(st.ph)&&st.lk&&st.lk.includes(pname)){}   // locked earlier from this phone: the host has it
+  }
+  if(pLocked&&!(st.lk||[]).includes(pname)&&false){}
+  const sig=JSON.stringify([st.ph,st.ses,st.rv,st.nom,st.fin,st.wn,Object.keys(st.ev||{}).length,(st.lk||[]).includes(pname),st.pm&&st.pm[ppid]===pname,st.pm&&Object.values(st.pm)]);
+  if(!prev||pSig!==sig){pSig=sig;pRender()}
+  else{const pr=$('#pprog');if(pr)pr.textContent=(st.pr?st.pr[0]+' / '+st.pr[1]:'')+' locked in'}
+}
+let pSig='';
+const isMe=n=>n===pname;
+function pRender(){
+  if(!pcode)return;const root=$('#phone'),st=pst;
+  if(!pname){ // who are you?
+    const taken=st&&st.pm?Object.values(st.pm):[];
+    root.innerHTML=`<img class="plogo" src="assets/pbb/logo.png" alt=""><div class="paper pbanner pick"><h2 class="pxt">SINO KA?</h2><p>Tap your own face to join the house.</p></div><div class="paper pwall pad">${NAMES.map(n=>`<div class="tile ${taken.includes(n)?'off':''}" data-n="${esc(n)}"><div class="ph"><img src="${fx(n)}" alt=""></div><div class="nm">${esc(n)}</div></div>`).join('')}</div>`;
+    root.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{pname=t.dataset.n;store.set('pbb-me-'+pcode,pname);sendJoin();pSig='';pRender()});
+    return;
+  }
+  const accepted=st&&st.pm&&st.pm[ppid]===pname;
+  if(!st){root.innerHTML=`<img class="plogo" src="assets/pbb/logo.png" alt=""><div class="paper pbanner"><h2 class="pxt">HELLO, ${esc(pname.toUpperCase())}!</h2><p>Looking for the big screen...</p></div>`;return}
+  if(!accepted&&st.pm&&Object.values(st.pm).includes(pname)){ // someone else is on that face
+    root.innerHTML=`<img class="plogo" src="assets/pbb/logo.png" alt=""><div class="paper pbanner"><h2 class="pxt">FACE TAKEN</h2><p>Another phone is already ${esc(pname)}.</p></div><div class="pbar"><button class="btn" id="chg">CHOOSE AGAIN</button></div>`;
+    $('#chg').onclick=()=>{pname='';store.del('pbb-me-'+pcode);pSig='';pRender()};return}
+  const ph=st.ph,gone=n=>n in (st.ev||{}),meOut=gone(pname);
+  let title='',text='',mode='view',pool=NAMES,lockBtn='';
+  if(ph==='lobby'){title='YOU ARE IN!';text='Waiting for the host to start the game.'}
+  else if(ph==='home'){title=meOut?'EVICTED':'IN THE HOUSE';text=meOut?'You can still vote when eviction opens.':'Look at the big screen. Nomination opens soon.'}
+  else if(ph==='nom'){if(meOut){title='EVICTED';text='Only housemates in the house can nominate. Watch the big screen.'}else{mode='pad';pool=NAMES.filter(n=>!gone(n)&&n!==pname);title='NOMINATE';text='Tap a face twice for 2 points. Tap another face once for 1 point. Long-press a face to say why.'}}
+  else if(ph==='nomrev'){title='NOMINEES';text='Look at the big screen.'}
+  else if(ph==='evi'){const nl=st.nom||[];if(nl.includes(pname)&&nl.length<2){title='NOMINEE';text='Waiting...'}else{mode='pad';pool=nl.filter(n=>n!==pname);title='EVICT';text='Tap a nominee twice for 2 points, another once for 1 point.'}}
+  else if(ph==='evirev'){title='EVICTION';text='Look at the big screen.'}
+  else if(ph==='fin'){title=(st.fin||[]).includes(pname)?'YOU ARE IN THE BIG 4!':'THE BIG 4';text='Look at the big screen.'}
+  else if(ph==='finv'){if((st.fin||[]).includes(pname)){title='YOU ARE IN THE BIG 4!';text='Everyone else is voting for the Big Winner.'}else{mode='pad';pool=st.fin;title='BIG WINNER';text='Tap the housemate you want as the Big Winner.'}}
+  else if(ph==='finrev'){title=st.rv>=1||st.wn?'BIG WINNER':'BIG WINNER';text=st.wn&&st.rv>=1?'':'Look at the big screen.'}
+  const locked=(st.lk||[]).includes(pname);
+  const nomPool=ph==='evi'?(st.nom||[]):null;
+  let wall;
+  if(ph==='finrev'&&st.rv>=1&&st.wn){wall=`<div class="center"><img class="winner" src="${fx(st.wn)}" alt=""><h2 class="pxt">${esc(st.wn.toUpperCase())}</h2></div>`}
+  else if(ph==='fin'||ph==='finv'||ph==='finrev'){wall=`<div class="paper pwall pad" id="wall">${(st.fin||[]).map(n=>tileP(n,mode,pool,st)).join('')}</div>`}
+  else wall=`<div class="paper pwall ${mode==='pad'?'pad':''}" id="wall">${NAMES.map(n=>tileP(n,mode,pool,st)).join('')}</div>`;
+  const canLock=mode==='pad'&&(ph==='finv'?!!picks.two:(picks.two&&picks.one));
+  if(mode==='pad')lockBtn=locked?`<button class="btn alt" id="chgBtn">LOCKED IN. TAP TO CHANGE</button>`:`<button class="btn" id="lockBtn" ${canLock?'':'disabled'}>LOCK IN MY VOTE</button>`;
+  root.innerHTML=`<img class="plogo" src="assets/pbb/logo.png" alt=""><div class="paper pbanner"><h2 class="pxt">${esc(title)}</h2>${text?`<p>${esc(text)}</p>`:''}${['nom','evi','finv'].includes(ph)?`<p id="pprog">${st.pr?st.pr[0]+' / '+st.pr[1]:''} locked in</p>`:''}</div>${wall}${lockBtn?`<div class="pbar">${lockBtn}${mode==='pad'&&ph==='nom'&&!locked?'<div class="hint">2 points + 1 point. Press and hold a face to leave a comment.</div>':''}</div>`:''}`;
+  if(mode==='pad'&&!locked)bindPad(ph);
+  const lb=$('#lockBtn');if(lb)lb.onclick=()=>{pLocked=true;sendVote(true);pSig='';pRender()};
+  const cb=$('#chgBtn');if(cb)cb.onclick=()=>{pLocked=false;sendVote(false);pSig='';if(pst)pst.lk=(pst.lk||[]).filter(x=>x!==pname);pRender()};
+}
+function tileP(n,mode,pool,st){
+  const gone=n in (st.ev||{}),isNom=st.ph==='evi'&&(st.nom||[]).includes(n);
+  let cls=gone?'gone':'',extra='';
+  if(isNom)cls+=' nominee';
+  if(mode==='pad'){if(!pool.includes(n))cls+=' off';else{if(picks.two===n){cls+=' sel2';extra+=st.ph==='finv'?'<span class="badge">&#10003;</span>':'<span class="badge">2</span>'}else if(picks.one===n){cls+=' sel1';extra+='<span class="badge b1">1</span>'}if(picks.cm[n]&&(picks.two===n||picks.one===n))extra+='<span class="cm"></span>'}}
+  return`<div class="tile ${cls}" data-n="${esc(n)}"><div class="ph"><img src="${fx(n)}" alt="">${gone?'<span class="tag">EVICTED</span>':''}</div>${extra}<div class="nm">${esc(n)}</div></div>`;
+}
+function bindPad(ph){
+  document.querySelectorAll('#wall .tile').forEach(t=>{
+    const n=t.dataset.n;let timer=0,long=false;
+    t.addEventListener('contextmenu',e=>e.preventDefault());
+    t.addEventListener('pointerdown',()=>{long=false;if(ph!=='nom')return;timer=setTimeout(()=>{long=true;if(!t.classList.contains('off'))openComment(n)},550)});
+    const cancel=()=>clearTimeout(timer);
+    t.addEventListener('pointerleave',cancel);t.addEventListener('pointercancel',cancel);
+    t.addEventListener('pointerup',()=>{cancel();if(!long&&!t.classList.contains('off'))tap(n,ph)});
+  });
+}
+function tap(n,ph){
+  if(ph==='finv'){picks.two=picks.two===n?'':n;pRender();sendVote(false);return}
+  const cur=picks.two===n?2:picks.one===n?1:0,next=cur===0?1:cur===1?2:0;
+  if(next===1){picks.one=n}
+  else if(next===2){if(picks.one===n)picks.one='';picks.two=n}
+  else{if(picks.two===n)picks.two='';if(picks.one===n)picks.one=''}
+  pRender();sendVote(false);
+}
+function openComment(n){
+  if(!picks.two&&!picks.one||(picks.two!==n&&picks.one!==n)){  // a comment belongs to a face you gave points to: give it 1 point first if you can
+    if(!picks.one&&picks.two!==n)picks.one=n;else if(!picks.two&&picks.one!==n)picks.two=n;
+  }
+  if(picks.two!==n&&picks.one!==n){navigator.vibrate&&navigator.vibrate(30);return}
+  pRender();
+  const d=document.createElement('div');d.className='sheet';
+  d.innerHTML=`<div class="box paper"><h3 class="pxt">BAKIT SI ${esc(n.toUpperCase())}?</h3><textarea id="cmT" maxlength="300" placeholder="Write why you are nominating ${esc(n)}..."></textarea><div class="row"><button class="btn alt" id="cmX">CANCEL</button><button class="btn" id="cmS">SAVE</button></div></div>`;
+  document.body.appendChild(d);const ta=d.querySelector('#cmT');ta.value=picks.cm[n]||'';setTimeout(()=>ta.focus(),50);
+  d.querySelector('#cmX').onclick=()=>d.remove();
+  d.querySelector('#cmS').onclick=()=>{const v=ta.value.trim();if(v)picks.cm[n]=v;else delete picks.cm[n];d.remove();pRender();sendVote(false)};
+}
+
+if(MODE==='host')startHost();else startPhone();
+</script>
+</body>
+</html>

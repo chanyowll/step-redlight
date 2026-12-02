@@ -42,7 +42,7 @@
   // STEP ICE-ICE WATER also lives on its own page (ice.html)
   let ice = false;
   $('pickIce').onclick = () => { ice = true; chomp = false; burnout = false; document.body.classList.remove('burnout', 'chomp'); document.body.classList.add('ice'); document.title = 'STEP ICE-ICE WATER'; showModes(); };
-  $('changeGame').onclick = () => { burnout = false; chomp = false; ice = false; document.body.classList.remove('burnout', 'chomp', 'ice'); $('modes').hidden = true; $('games').hidden = false; };
+  $('changeGame').onclick = () => { burnout = false; chomp = false; ice = false; pbb = false; document.body.classList.remove('burnout', 'chomp', 'ice', 'pbb'); $('modes').hidden = true; $('games').hidden = false; };
   // the picture on the ICE-ICE WATER card: a red taya, a runner frozen in a block of ice, and the bomb
   try {
     const x = $('artIce').getContext('2d');
@@ -82,6 +82,12 @@
   const openChomp = mode => { try { sessionStorage.removeItem('step-rlgl-mode'); } catch {} location.href = 'chomp.html?mode=' + mode + '&t=' + Date.now(); };
   $('pickPlayer').addEventListener('click', e => { if (chomp) { e.stopImmediatePropagation(); openChomp('player'); } });
   $('pickHost').addEventListener('click', e => { if (chomp) { e.stopImmediatePropagation(); openChomp('host'); } });
+  // PBB aiPO EDITION also lives on its own page (pbb.html)
+  let pbb = false;
+  $('pickPbb').onclick = () => { pbb = true; ice = false; chomp = false; burnout = false; document.body.classList.remove('burnout', 'chomp', 'ice'); document.body.classList.add('pbb'); document.title = 'PBB aiPO EDITION'; showModes(); };
+  const openPbb = mode => { try { sessionStorage.removeItem('step-rlgl-mode'); } catch {} location.href = 'pbb.html?mode=' + mode + '&t=' + Date.now(); };
+  $('pickPlayer').addEventListener('click', e => { if (pbb) { e.stopImmediatePropagation(); openPbb('player'); } });
+  $('pickHost').addEventListener('click', e => { if (pbb) { e.stopImmediatePropagation(); openPbb('host'); } });
   const openIce = mode => { try { sessionStorage.removeItem('step-rlgl-mode'); } catch {} location.href = 'ice.html?mode=' + mode + '&t=' + Date.now(); };
   $('pickPlayer').addEventListener('click', e => { if (ice) { e.stopImmediatePropagation(); openIce('player'); } });
   $('pickHost').addEventListener('click', e => { if (ice) { e.stopImmediatePropagation(); openIce('host'); } });
