@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#16112e">
 <title>WRONG ATTIRE</title>
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<script>const BUILD='202612021600';</script>
+<script>const BUILD='202612021700';</script>
 <link rel="icon" href="assets/pbb/star1.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -122,9 +122,9 @@ body.phone{overflow:auto}
 <div id="host" hidden></div>
 <div id="phone" hidden></div>
 <canvas id="confetti" hidden></canvas>
-<script src="qrcode.js?v=202612021600"></script>
-<script src="vendor/supabase.js?v=202612021600"></script>
-<script src="config.js?v=202612021600"></script>
+<script src="qrcode.js?v=202612021700"></script>
+<script src="vendor/supabase.js?v=202612021700"></script>
+<script src="config.js?v=202612021700"></script>
 <script>
 'use strict';
 /* =====================================================================================
@@ -134,6 +134,8 @@ body.phone{overflow:auto}
    ===================================================================================== */
 const PV=1;
 const NAMES=['Angel','Benj','Bryan','Cha','Chan','Chezka','Dana','Elaine','Enzo','Gelo','James','Jay','Jon','Josh','Joy','Leo','Majing','Mary','May','Micay','MJ','Sir GQ','Steve','Vane','Wilms'];
+const MALE=['Benj','Bryan','Chan','Enzo','Gelo','James','Jay','Jon','Josh','Sir GQ','Steve'];   // the guys; everybody else is in the ladies category
+const isM=n=>MALE.includes(n);
 const NOPIC=['Sir GQ','Gelo'];                       // no photo yet: they get the empty frame
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -207,9 +209,10 @@ function onJoin(m){
 function onVote(pid,m){
   const p=phones.get(pid);if(!p||claim[p.name]!==pid)return;const me=p.name;
   if(S.ph!=='vote'||m.ph!=='vote'||(m.s|0)!==S.rd)return;
-  const pick=String(m.pick||'');
-  if(pick&&(!NAMES.includes(pick)||pick===me))return;
-  S.votes[me]={pick,lk:(m.lk&&pick)?1:0};
+  const pm=String(m.pm||''),pf=String(m.pf||'');
+  if(pm&&(!NAMES.includes(pm)||!isM(pm)||pm===me))return;          // one vote for a guy
+  if(pf&&(!NAMES.includes(pf)||isM(pf)||pf===me))return;           // one vote for a girl
+  S.votes[me]={pm,pf,lk:(m.lk&&pm&&pf)?1:0};
   save();updateProg();bcast(true);
 }
 const lockedNames=()=>S.ph==='vote'?Object.keys(S.votes).filter(n=>S.votes[n].lk):[];
@@ -217,21 +220,22 @@ const progress=()=>{if(S.ph!=='vote')return[0,0];const el=NAMES.filter(online),l
 function bcast(force){
   if(!hostNet||!hostNet.ok)return;
   const pm={};for(const [n,pid] of Object.entries(claim))if(online(n))pm[pid]=n;
-  const st={gm:'p',bv:BUILD,ph:S.ph,rd:S.rd,rv:S.rv,win:(S.ph==='rev'&&S.rv>=3)?S.top[0]:'',lk:lockedNames(),pm,pr:progress()};
+  const st={gm:'p',bv:BUILD,ph:S.ph,rd:S.rd,rv:S.rv,wm:(S.ph==='rev'&&S.rv>=1)?S.top[0]:'',wf:(S.ph==='rev'&&S.rv>=2)?S.top[1]:'',lk:lockedNames(),pm,pr:progress()};
   hostNet.game.send({type:'broadcast',event:'st',payload:st}).catch(()=>{});
 }
 function closeVote(){
-  if(S.practice)for(const n of NAMES){if(online(n)||(S.votes[n]&&S.votes[n].lk))continue;const c=shuffle(NAMES.filter(x=>x!==n));S.votes[n]={pick:c[0],lk:1}}
-  const t={};for(const v of Object.values(S.votes))if(v.lk&&v.pick)t[v.pick]=(t[v.pick]||0)+1;
+  if(S.practice)for(const n of NAMES){if(online(n)||(S.votes[n]&&S.votes[n].lk))continue;const c=shuffle(NAMES.filter(x=>x!==n));S.votes[n]={pm:c.find(isM),pf:c.find(x=>!isM(x)),lk:1}}
+  const t={};for(const v of Object.values(S.votes))if(v.lk)for(const k of [v.pm,v.pf])if(k)t[k]=(t[k]||0)+1;
   S.scores=t;
-  S.top=NAMES.map(c=>({c,p:t[c]||0,r:Math.random()})).sort((a,b)=>b.p-a.p||a.r-b.r).slice(0,3).map(x=>x.c);   // ties are broken at random
+  const best=g=>NAMES.filter(n=>isM(n)===g).map(c=>({c,p:t[c]||0,r:Math.random()})).sort((a,b)=>b.p-a.p||a.r-b.r)[0].c;   // ties are broken at random
+  S.top=[best(true),best(false)];                        // [best male, best female]
   S.rv=0;S.ph='rev';
 }
 function primary(){
   switch(S.ph){
     case 'lobby':return{t:'START VOTING',f:()=>{S.votes={};S.ph='vote';SND.open()}};
     case 'vote':return{t:'SHOW RESULT',f:()=>{closeVote();SND.drum()}};
-    case 'rev':return S.rv<3?{t:['REVEAL 3RD PLACE','REVEAL 2ND PLACE','REVEAL THE WINNER'][S.rv],f:()=>{S.rv++;S.rv===3?(SND.fan(),setTimeout(confetti,200)):SND.reveal()}}:{t:'VOTE AGAIN',f:()=>{S.rd++;S.votes={};S.top=[];S.scores={};S.rv=0;S.ph='vote';SND.open()}};
+    case 'rev':return S.rv<2?{t:['REVEAL BEST MALE','REVEAL BEST FEMALE'][S.rv],f:()=>{S.rv++;S.rv===2?(SND.fan(),setTimeout(confetti,200)):SND.reveal()}}:{t:'VOTE AGAIN',f:()=>{S.rd++;S.votes={};S.top=[];S.scores={};S.rv=0;S.ph='vote';SND.open()}};
   }
 }
 function secondary(){
@@ -256,17 +260,16 @@ function render(force){
   const ph=S.ph,p=primary(),sec=secondary();
   let title='',text='',stage='';
   if(ph==='lobby'){title='JOIN THE FASHION SHOW';text='Scan the QR code, then tap your own face.'}
-  else if(ph==='vote'){title='VOTE NOW';text='Who wore the best WRONG ATTIRE? Tap one face on your phone and lock in. You cannot vote for yourself.'}
-  else if(ph==='rev'){title='THE RESULT';text=S.rv<3?'The top 3 wrong attires of the night. Third place first.':'Congratulations to our best in WRONG ATTIRE!'}
+  else if(ph==='vote'){title='VOTE NOW';text='Who wore the best WRONG ATTIRE? Give one vote to a guy and one vote to a girl, then lock in. You cannot vote for yourself.'}
+  else if(ph==='rev'){title='THE RESULT';text=S.rv<2?'One male and one female winner. The best male first.':'Congratulations to our best in WRONG ATTIRE!'}
   if(ph==='lobby'||ph==='vote'){
     const lk=lockedNames();
     stage=`<div class="wallbox card"><div class="wall">${NAMES.map(n=>`<div class="tile"><div class="ph">${faceH(n)}<span class="dot ${ph==='lobby'?(online(n)?'on':''):(lk.includes(n)?'on':'')}"></span></div><div class="nm">${esc(n)}</div></div>`).join('')}</div></div>`;
   }else{
-    const order=[2,0,1];                                  // 2nd, 1st, 3rd on the stage
-    const lab=['BEST WRONG ATTIRE','2nd','3rd'];
-    stage=`<div class="stagebox"><h1 class="pxt">${S.rv>=3?'BEST IN WRONG ATTIRE!':'AND THE TOP 3 ARE...'}</h1><div class="podium">${[1,0,2].map(i=>{
-      const n=S.top[i],shown=S.rv>=3-i,fresh=S.rv===3-i;
-      return`<div class="pcol ${i===0?'first':''}"><div class="rank">${i===0?'#1':'#'+(i+1)}</div><div class="pcard card ${shown?(fresh?'pop':''):'q'}"><div class="ph">${faceH(n)}</div><div class="nm">${esc(n)}</div>${shown&&i===0?'<span class="stamp">BEST WRONG ATTIRE</span>':''}</div></div>`}).join('')}</div></div>`;
+    const lab=['BEST MALE','BEST FEMALE'];
+    stage=`<div class="stagebox"><h1 class="pxt">${S.rv>=2?'BEST IN WRONG ATTIRE!':'AND THE WINNERS ARE...'}</h1><div class="podium">${[0,1].map(i=>{
+      const n=S.top[i],shown=S.rv>=i+1,fresh=S.rv===i+1;
+      return`<div class="pcol first"><div class="rank">${lab[i]}</div><div class="pcard card ${shown?(fresh?'pop':''):'q'}"><div class="ph">${faceH(n)}</div><div class="nm">${esc(n)}</div></div></div>`}).join('')}</div></div>`;
   }
   $('#host').innerHTML=`
     <div class="side">
@@ -295,7 +298,7 @@ function render(force){
 function dataH(){
   const rows=NAMES.map(n=>[n,S.scores[n]||0]).sort((a,b)=>b[1]-a[1]);
   const total=rows.reduce((a,r)=>a+r[1],0);
-  return`<p style="font-weight:800">${total} votes counted</p>`+rows.map(([n,v],i)=>`<div class="drow"><span>${esc(n)}${S.top.includes(n)?` <em>TOP ${S.top.indexOf(n)+1}</em>`:''}</span><b>${v}</b></div>`).join('');
+  return`<p style="font-weight:800">${total} votes counted</p>`+rows.map(([n,v],i)=>`<div class="drow"><span>${esc(n)}${S.top.includes(n)?` <em>${n===S.top[0]?'BEST MALE':'BEST FEMALE'}</em>`:` <em>${isM(n)?'M':'F'}</em>`}</span><b>${v}</b></div>`).join('');
 }
 function confetti(){
   const c=$('#confetti');c.hidden=false;c.width=innerWidth;c.height=innerHeight;const g=c.getContext('2d');
@@ -305,7 +308,7 @@ function confetti(){
 }
 
 /* ===================================== PHONE ===================================== */
-let pcode=urlRoom,ppid='',pname='',pnet=null,pst=null,pick='',pKey='',pLocked=false,sentAt=0,reloaded=false,pSig='',cand='';
+let pcode=urlRoom,ppid='',pname='',pnet=null,pst=null,picks={m:'',f:''},pKey='',pLocked=false,sentAt=0,reloaded=false,pSig='',cand='';
 function startPhone(){
   document.body.classList.add('phone');$('#phone').hidden=false;
   if(!pcode){pCode();return}
@@ -330,13 +333,13 @@ function pConnect(){
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
 }
 function sendJoin(){if(pnet&&pnet.ok&&pname)pnet.game.send({type:'broadcast',event:'join',payload:{pid:ppid,name:pname,pv:PV}}).catch(()=>{})}
-function sendVote(lock){if(!pnet||!pnet.ok||!pst)return;sentAt=Date.now();pnet.inbox.send({type:'broadcast',event:'vote',payload:{ph:pst.ph,s:pst.rd,pick,lk:lock?1:0}}).catch(()=>{})}
+function sendVote(lock){if(!pnet||!pnet.ok||!pst)return;sentAt=Date.now();pnet.inbox.send({type:'broadcast',event:'vote',payload:{ph:pst.ph,s:pst.rd,pm:picks.m,pf:picks.f,lk:lock?1:0}}).catch(()=>{})}
 function pState(st){
   if(st.bv&&st.bv!==BUILD&&!reloaded){reloaded=true;try{if(!sessionStorage.getItem('wa-reload-'+st.bv)){sessionStorage.setItem('wa-reload-'+st.bv,'1');location.replace(location.pathname+'?room='+pcode+'&b='+st.bv);return}}catch(e){}}
   const prev=pst;pst=st;
   const key=st.ph+'-'+st.rd;
-  if(key!==pKey){pKey=key;pick='';pLocked=false}
-  const sig=JSON.stringify([st.ph,st.rd,st.rv,st.win,(st.lk||[]).includes(pname),st.pm&&st.pm[ppid]===pname,st.pm&&Object.values(st.pm)]);
+  if(key!==pKey){pKey=key;picks={m:'',f:''};pLocked=false}
+  const sig=JSON.stringify([st.ph,st.rd,st.rv,st.wm,st.wf,(st.lk||[]).includes(pname),st.pm&&st.pm[ppid]===pname,st.pm&&Object.values(st.pm)]);
   if(!prev||pSig!==sig){pSig=sig;pRender()}
   else{const pr=$('#pprog');if(pr)pr.textContent=(st.pr?st.pr[0]+' / '+st.pr[1]:'')+' voted'}
 }
@@ -359,14 +362,16 @@ function pRender(){
   const ph=st.ph,locked=(st.lk||[]).includes(pname);
   if(ph==='lobby'){root.innerHTML=`<div class="pbrand">WRONG ATTIRE</div><div class="card pbanner"><h2>YOU ARE IN!</h2><div class="mepic">${faceH(pname)}</div><div class="mename">You are ${esc(pname)}</div><p>Waiting for the host to start the voting.</p></div>`;return}
   if(ph==='rev'){
-    if(st.win){root.innerHTML=`<div class="pbrand">WRONG ATTIRE</div><div class="center"><div class="winner">${faceH(st.win)}</div><h2 class="pxt" style="font-size:30px">${esc(st.win.toUpperCase())}</h2><p style="color:#fff;font-weight:900">BEST IN WRONG ATTIRE!</p></div>`;return}
+    if(st.wm||st.wf){root.innerHTML=`<div class="pbrand">WRONG ATTIRE</div><div class="center" style="gap:10px"><p style="color:#fff;font-weight:900;margin:0">BEST IN WRONG ATTIRE</p>${[['BEST MALE',st.wm],['BEST FEMALE',st.wf]].filter(x=>x[1]).map(x=>`<div class="winner" style="width:min(46vw,190px)">${faceH(x[1])}</div><h2 class="pxt" style="font-size:24px;margin:0">${esc(x[0])}: ${esc(x[1].toUpperCase())}</h2>`).join('')}</div>`;return}
     root.innerHTML=`<div class="pbrand">WRONG ATTIRE</div><div class="card pbanner"><h2>THE RESULT</h2><p>Look at the big screen.</p></div>`;return}
   // ph === 'vote'
-  const preview=pick?`<div class="mepic">${faceH(pick)}</div><p>${locked?'Your vote is in for':'Your vote:'} <b>${esc(pick)}</b></p>`:'<p>Tap the face with the best WRONG ATTIRE. You cannot vote for yourself.</p>';
-  const btn=locked?`<button class="btn alt" id="chgBtn" style="width:100%;margin-top:8px;font-size:18px">LOCKED IN. TAP TO CHANGE</button>`:`<button class="btn" id="lockBtn" ${pick?'':'disabled'} style="width:100%;margin-top:8px;font-size:18px">LOCK IN MY VOTE</button>`;
-  root.innerHTML=`<div class="pbrand">WRONG ATTIRE</div><div class="card pbanner"><h2>VOTE FOR THE BEST</h2>${preview}${btn}<p id="pprog">${st.pr?st.pr[0]+' / '+st.pr[1]:''} voted</p></div><div class="card pwall pad ${pick?'chosen':''}">${NAMES.map(n=>tileP(n,n===pick,n===pname)).join('')}</div>`;
-  if(!locked)root.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{pick=t.dataset.n;sendVote(false);pRender()});
-  const lb=$('#lockBtn');if(lb)lb.onclick=()=>{if(!pick)return;pLocked=true;sendVote(true)};
+  const both=picks.m&&picks.f;
+  const pv=(lab,n)=>`<div style="text-align:center"><div class="mepic" style="margin:6px auto 2px">${n?faceH(n):EMPTY}</div><div class="mename" style="font-size:14px">${lab}: ${n?esc(n):'?'}</div></div>`;
+  const preview=`<p>Tap one guy and one girl with the best WRONG ATTIRE. Tap again to change. You cannot vote for yourself.</p><div style="display:flex;gap:10px;justify-content:center">${pv('GUY',picks.m)}${pv('GIRL',picks.f)}</div>`;
+  const btn=locked?`<button class="btn alt" id="chgBtn" style="width:100%;margin-top:8px;font-size:18px">LOCKED IN. TAP TO CHANGE</button>`:`<button class="btn" id="lockBtn" ${both?'':'disabled'} style="width:100%;margin-top:8px;font-size:18px">LOCK IN MY 2 VOTES</button>`;
+  root.innerHTML=`<div class="pbrand">WRONG ATTIRE</div><div class="card pbanner"><h2>VOTE FOR THE BEST</h2>${preview}${btn}<p id="pprog">${st.pr?st.pr[0]+' / '+st.pr[1]:''} voted</p></div><div class="card pwall pad ${both?'chosen':''}">${NAMES.map(n=>tileP(n,n===picks.m||n===picks.f,n===pname)).join('')}</div>`;
+  if(!locked)root.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{const n=t.dataset.n;const k=isM(n)?'m':'f';picks[k]=picks[k]===n?'':n;sendVote(false);pRender()});
+  const lb=$('#lockBtn');if(lb)lb.onclick=()=>{if(!both)return;pLocked=true;sendVote(true)};
   const cb=$('#chgBtn');if(cb)cb.onclick=()=>{pLocked=false;sendVote(false)};
 }
 
