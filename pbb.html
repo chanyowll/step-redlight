@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#5a2bd0">
 <title>PBB aiPO Edition</title>
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<script>const BUILD='202612021130';</script>
+<script>const BUILD='202612021145';</script>
 <link rel="icon" href="assets/pbb/star1.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -114,6 +114,9 @@ body.phone{overflow:auto}
 .plogo{width:92px;display:block;margin:2px auto 6px;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 10px rgba(255,255,255,.8))}
 .pbanner{padding:10px 12px;text-align:center;margin-bottom:10px}
 .pbanner h2{margin:0;font-size:22px;line-height:1.1}
+.pwall.chosen .tile:not(.sel2){opacity:.45}
+.mepic{width:96px;height:96px;object-fit:cover;border-radius:12px;border:4px solid var(--yellow);box-shadow:0 0 14px var(--yellow);margin:8px auto 2px;display:block}
+.mename{font-family:var(--px);font-weight:700;font-size:18px;color:var(--navy);margin-bottom:2px}
 .pbanner p{margin:4px 0 0;font-weight:800;font-size:14px;line-height:1.3}
 .pwall{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px;padding:10px;margin-bottom:12px}
 .pwall .tile .nm{font-size:13px}
@@ -145,9 +148,9 @@ body.phone{overflow:auto}
 <div id="host" hidden></div>
 <div id="phone" hidden></div>
 <canvas id="confetti" hidden></canvas>
-<script src="qrcode.js?v=202612021130"></script>
-<script src="vendor/supabase.js?v=202612021130"></script>
-<script src="config.js?v=202612021130"></script>
+<script src="qrcode.js?v=202612021145"></script>
+<script src="vendor/supabase.js?v=202612021145"></script>
+<script src="config.js?v=202612021145"></script>
 <script>
 'use strict';
 /* =====================================================================================
@@ -477,14 +480,16 @@ function pState(st){
   if(!prev||pSig!==sig){pSig=sig;pRender()}
   else{const pr=$('#pprog');if(pr)pr.textContent=(st.pr?st.pr[0]+' / '+st.pr[1]:'')+' locked in'}
 }
-let pSig='';
+let pSig='',cand='';
 const isMe=n=>n===pname;
 function pRender(){
   if(!pcode)return;const root=$('#phone'),st=pst;
   if(!pname){ // who are you?
     const taken=st&&st.pm?Object.values(st.pm):[];
-    root.innerHTML=`<img class="plogo" src="assets/pbb/logo.png" alt=""><div class="paper pbanner pick"><h2 class="pxt">SINO KA?</h2><p>Tap your own face to join the house.</p></div><div class="paper pwall pad">${NAMES.map(n=>`<div class="tile ${taken.includes(n)?'off':''}" data-n="${esc(n)}"><div class="ph"><img src="${fx(n)}" alt=""></div><div class="nm">${esc(n)}</div></div>`).join('')}</div>`;
-    root.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{pname=t.dataset.n;store.set('pbb-me-'+pcode,pname);sendJoin();pSig='';pRender()});
+    if(taken.includes(cand))cand='';
+    root.innerHTML=`<img class="plogo" src="assets/pbb/logo.png" alt=""><div class="paper pbanner pick"><h2 class="pxt">SINO KA?</h2>${cand?`<img class="mepic" src="${fx(cand)}" alt=""><p>Is this you, ${esc(cand)}?</p><button class="btn" id="imMe" style="width:100%;margin-top:8px;font-size:18px">YES, I AM ${esc(cand.toUpperCase())}</button><div class="hint" style="color:var(--navy);text-shadow:none;margin-top:8px">Wrong face? Tap another one below.</div>`:'<p>Tap your own face.</p>'}</div><div class="paper pwall pad ${cand?'chosen':''}">${NAMES.map(n=>`<div class="tile ${taken.includes(n)?'off':''} ${n===cand?'sel2':''}" data-n="${esc(n)}"><div class="ph"><img src="${fx(n)}" alt="">${n===cand?'<span class="badge">&#10003;</span>':''}</div><div class="nm">${esc(n)}</div></div>`).join('')}</div>`;
+    root.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{cand=t.dataset.n;pRender()});
+    const im=$('#imMe');if(im)im.onclick=()=>{pname=cand;cand='';store.set('pbb-me-'+pcode,pname);sendJoin();pSig='';pRender()};
     return;
   }
   const accepted=st&&st.pm&&st.pm[ppid]===pname;
@@ -493,8 +498,8 @@ function pRender(){
     root.innerHTML=`<img class="plogo" src="assets/pbb/logo.png" alt=""><div class="paper pbanner"><h2 class="pxt">FACE TAKEN</h2><p>Another phone is already ${esc(pname)}.</p></div><div class="pbar"><button class="btn" id="chg">CHOOSE AGAIN</button></div>`;
     $('#chg').onclick=()=>{pname='';store.del('pbb-me-'+pcode);pSig='';pRender()};return}
   const ph=st.ph,gone=n=>n in (st.ev||{}),meOut=gone(pname);
-  let title='',text='',mode='view',pool=NAMES,lockBtn='';
-  if(ph==='lobby'){title='YOU ARE IN!';text='Waiting for the host to start the game.'}
+  let title='',text='',mode='view',pool=NAMES,lockBtn='',meChip='';
+  if(ph==='lobby'){title='YOU ARE IN!';text='Waiting for the host to start the game.';meChip=`<img class="mepic" src="${fx(pname)}" alt=""><div class="mename">You are ${esc(pname)}</div>`}
   else if(ph==='home'){title=meOut?'EVICTED':'IN THE HOUSE';text=meOut?'You can still vote when eviction opens.':'Look at the big screen. Nomination opens soon.'}
   else if(ph==='nom'){if(meOut){title='EVICTED';text='Only housemates in the house can nominate. Watch the big screen.'}else{mode='pad';pool=NAMES.filter(n=>!gone(n)&&n!==pname);title='NOMINATE';text='Tap a face twice for 2 points. Tap another face once for 1 point. Long-press a face to say why.'}}
   else if(ph==='nomrev'){title='NOMINEES';text='Look at the big screen.'}
@@ -511,7 +516,7 @@ function pRender(){
   else wall=`<div class="paper pwall ${mode==='pad'?'pad':''}" id="wall">${NAMES.map(n=>tileP(n,mode,pool,st)).join('')}</div>`;
   const canLock=mode==='pad'&&(ph==='finv'?!!picks.two:(picks.two&&picks.one));
   if(mode==='pad')lockBtn=locked?`<button class="btn alt" id="chgBtn">LOCKED IN. TAP TO CHANGE</button>`:`<button class="btn" id="lockBtn" ${canLock?'':'disabled'}>LOCK IN MY VOTE</button>`;
-  root.innerHTML=`<img class="plogo" src="assets/pbb/logo.png" alt=""><div class="paper pbanner"><h2 class="pxt">${esc(title)}</h2>${text?`<p>${esc(text)}</p>`:''}${['nom','evi','finv'].includes(ph)?`<p id="pprog">${st.pr?st.pr[0]+' / '+st.pr[1]:''} locked in</p>`:''}</div>${wall}${lockBtn?`<div class="pbar">${lockBtn}${mode==='pad'&&ph==='nom'&&!locked?'<div class="hint">2 points + 1 point. Press and hold a face to leave a comment.</div>':''}</div>`:''}`;
+  root.innerHTML=`<img class="plogo" src="assets/pbb/logo.png" alt=""><div class="paper pbanner"><h2 class="pxt">${esc(title)}</h2>${meChip}${text?`<p>${esc(text)}</p>`:''}${['nom','evi','finv'].includes(ph)?`<p id="pprog">${st.pr?st.pr[0]+' / '+st.pr[1]:''} locked in</p>`:''}</div>${wall}${lockBtn?`<div class="pbar">${lockBtn}${mode==='pad'&&ph==='nom'&&!locked?'<div class="hint">2 points + 1 point. Press and hold a face to leave a comment.</div>':''}</div>`:''}`;
   if(mode==='pad'&&!locked)bindPad(ph);
   const lb=$('#lockBtn');if(lb)lb.onclick=()=>{pLocked=true;sendVote(true);pSig='';pRender()};
   const cb=$('#chgBtn');if(cb)cb.onclick=()=>{pLocked=false;sendVote(false);pSig='';if(pst)pst.lk=(pst.lk||[]).filter(x=>x!==pname);pRender()};
