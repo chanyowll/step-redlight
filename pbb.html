@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#5a2bd0">
 <title>PBB aiPO Edition</title>
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<script>const BUILD='202612021100';</script>
+<script>const BUILD='202612021115';</script>
 <link rel="icon" href="assets/pbb/star1.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -145,9 +145,9 @@ body.phone{overflow:auto}
 <div id="host" hidden></div>
 <div id="phone" hidden></div>
 <canvas id="confetti" hidden></canvas>
-<script src="qrcode.js?v=202612021100"></script>
-<script src="vendor/supabase.js?v=202612021100"></script>
-<script src="config.js?v=202612021100"></script>
+<script src="qrcode.js?v=202612021115"></script>
+<script src="vendor/supabase.js?v=202612021115"></script>
+<script src="config.js?v=202612021115"></script>
 <script>
 'use strict';
 /* =====================================================================================
@@ -209,7 +209,7 @@ function planNums(){const a=active().length;let E=Math.min(PLAN[Math.min(S.ses,S
 function startHost(){
   document.body.classList.add('host');$('#host').hidden=false;
   addEventListener('click',()=>SND.unlock(),{once:true});
-  addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!['TEXTAREA','INPUT'].includes(document.activeElement.tagName)){toggleFs();return}if((e.code==='Space'||e.key==='Enter')&&!['TEXTAREA','INPUT'].includes(document.activeElement.tagName)){e.preventDefault();const p=primary();if(p&&!p.d)runAct(p.f)}});
+  addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!['TEXTAREA','INPUT'].includes(document.activeElement.tagName)){toggleFs();return}if((e.code==='Space'||['Enter','ArrowRight','ArrowDown','PageDown'].includes(e.key))&&!['TEXTAREA','INPUT'].includes(document.activeElement.tagName)){e.preventDefault();const p=primary();if(p&&!p.d)runAct(p.f)}});
   startHostNet();render(true);
   setInterval(()=>{bcast();updateProg();if(S.ph==='lobby')render()},2500);
 }
